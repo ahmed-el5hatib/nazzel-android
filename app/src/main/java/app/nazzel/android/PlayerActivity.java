@@ -1,8 +1,11 @@
 package app.nazzel.android;
 
 import android.app.Activity;
+import android.content.ContentUris;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.database.Cursor;
+import android.provider.MediaStore;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -131,16 +134,72 @@ public class PlayerActivity extends Activity {
         if (list != null && list.size() > 1) {
             for (String each : list) {
                 if (each == null || each.isEmpty()) continue;
-                if (each.equals(uri)) index = items.size();
-                items.add(MediaItem.fromUri(each));
+                boolean isStart = each.equals(uri);
+                if (isStart) index = items.size();
+                items.add(isStart ? withSubtitles(each) : MediaItem.fromUri(each));
             }
         }
-        if (items.isEmpty()) items.add(MediaItem.fromUri(uri));
+        if (items.isEmpty()) items.add(withSubtitles(uri));
 
         long saved = Prefs.position(this, uri);
         player.setMediaItems(items, index, saved > 1000 ? saved : 0L);
         player.prepare();
         player.setPlayWhenReady(true);
+    }
+
+    /**
+     * A subtitle file that came down next to the video, if one did. The engine can
+     * embed them into the file, and then there is nothing to do here; this covers the
+     * other case, where the download left a .srt or .vtt beside it in Downloads.
+     */
+    private MediaItem withSubtitles(String uriString) {
+        Uri uri = Uri.parse(uriString);
+        List<MediaItem.SubtitleConfiguration> subs = new ArrayList<>();
+        try {
+            String name = null;
+            try (Cursor cursor = getContentResolver().query(uri,
+                    new String[]{MediaStore.MediaColumns.DISPLAY_NAME}, null, null, null)) {
+                if (cursor != null && cursor.moveToFirst()) name = cursor.getString(0);
+            }
+            if (name == null) return MediaItem.fromUri(uri);
+            int dot = name.lastIndexOf('.');
+            String base = dot > 0 ? name.substring(0, dot) : name;
+            try (Cursor cursor = getContentResolver().query(
+                    MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                    new String[]{MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME},
+                    MediaStore.MediaColumns.DISPLAY_NAME + " LIKE ?",
+                    new String[]{base + "%"}, null)) {
+                while (cursor != null && cursor.moveToNext()) {
+                    String sibling = cursor.getString(1);
+                    if (sibling == null) continue;
+                    String lower = sibling.toLowerCase(Locale.US);
+                    String mime = lower.endsWith(".srt") ? "application/x-subrip"
+                            : lower.endsWith(".vtt") ? "text/vtt" : null;
+                    if (mime == null) continue;
+                    Uri subUri = ContentUris.withAppendedId(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, cursor.getLong(0));
+                    subs.add(new MediaItem.SubtitleConfiguration.Builder(subUri)
+                            .setMimeType(mime)
+                            .setLanguage(languageOf(sibling))
+                            .setSelectionFlags(0)
+                            .build());
+                }
+            }
+        } catch (Exception e) {
+            State.log("الترجمة مش مقروءة: " + e.getMessage());
+        }
+        if (subs.isEmpty()) return MediaItem.fromUri(uri);
+        return new MediaItem.Builder().setUri(uri).setSubtitleConfigurations(subs).build();
+    }
+
+    /** "clip.ar.srt" is Arabic; anything else is left for the player to sniff. */
+    private static String languageOf(String fileName) {
+        String lower = fileName.toLowerCase(Locale.US);
+        int last = lower.lastIndexOf('.');
+        String withoutTail = last > 0 ? lower.substring(0, last) : lower;
+        int mark = withoutTail.lastIndexOf('.');
+        String tail = mark >= 0 ? withoutTail.substring(mark + 1) : "";
+        return tail.length() == 2 || tail.length() == 5 ? tail : "und";
     }
 
     private void cycleSpeed() {
