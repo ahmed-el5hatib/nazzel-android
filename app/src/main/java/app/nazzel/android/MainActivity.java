@@ -851,7 +851,12 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
     /** Long press on a row: the three things worth doing with a finished file. */
     private void showRowActions(Job job) {
         List<String> labels = new ArrayList<>();
+        boolean queued = Job.QUEUED.equals(job.status) || Job.PAUSED.equals(job.status);
         labels.add(getString(R.string.action_open));
+        if (queued) {
+            labels.add(getString(R.string.action_promote));
+            labels.add(getString(R.string.action_demote));
+        }
         if (Job.DONE.equals(job.status)) {
             labels.add(getString(R.string.action_rename));
             labels.add(getString(R.string.action_delete));
@@ -865,6 +870,14 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                         if (Job.DONE.equals(job.status) && job.fileUri != null) {
                             openSaved(job.fileUri, job.fileName == null ? job.title : job.fileName);
                         }
+                    } else if (choice.equals(getString(R.string.action_promote))) {
+                        store.promote(job.id);
+                        lastHistorySize = -1;
+                        renderHistory();
+                    } else if (choice.equals(getString(R.string.action_demote))) {
+                        store.demote(job.id);
+                        lastHistorySize = -1;
+                        renderHistory();
                     } else if (choice.equals(getString(R.string.action_rename))) {
                         askRename(job);
                     } else if (choice.equals(getString(R.string.action_delete))) {

@@ -68,6 +68,7 @@
     <string name="nav_update">التحديث</string>
     <string name="nav_stats">إحصائيات</string>
     <string name="widget_paste">لصق وتنزيل</string>
+    <string name="tile_label">نزّل</string>
     <string name="nav_browser">المتصفح</string>
     <string name="browser_hint">اكتب عنوان أو الصق رابط</string>
     <string name="browser_go">افتح</string>
@@ -150,6 +151,8 @@
     <string name="action_rename">غيّر الاسم</string>
     <string name="action_delete">احذف الملف</string>
     <string name="action_remove">شيله من القائمة</string>
+    <string name="action_promote">قدّمه في الطابور</string>
+    <string name="action_demote">أخّره في الطابور</string>
     <string name="rename_title">الاسم الجديد</string>
     <string name="save">حفظ</string>
     <string name="renamed">اتغيّر الاسم</string>

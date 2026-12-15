@@ -59,6 +59,34 @@ public final class JobStore {
         save();
     }
 
+    /**
+     * The queue runs oldest first, so the last row in the list is the next one.
+     * Promoting puts a job there; demoting puts it at the front, to run last.
+     */
+    public synchronized boolean promote(String id) {
+        return relocate(id, jobs.size() - 1);
+    }
+
+    public synchronized boolean demote(String id) {
+        return relocate(id, 0);
+    }
+
+    private boolean relocate(String id, int target) {
+        int index = -1;
+        for (int i = 0; i < jobs.size(); i += 1) {
+            if (jobs.get(i).id.equals(id)) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) return false;
+        if (target < 0 || target >= jobs.size() || target == index) return false;
+        Job job = jobs.remove(index);
+        jobs.add(target, job);
+        save();
+        return true;
+    }
+
     /** Drops a row: the job is gone from the queue and from disk. */
     public synchronized void remove(String id) {
         for (int i = jobs.size() - 1; i >= 0; i -= 1) {
