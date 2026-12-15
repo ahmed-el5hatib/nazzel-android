@@ -51,6 +51,7 @@ public class DownloadService extends Service {
     public static final String EXTRA_ITEMS = "app.nazzel.android.extra.ITEMS";
     public static final String EXTRA_SUBS = "app.nazzel.android.extra.SUBS";
     public static final String EXTRA_TRANSCRIPT = "app.nazzel.android.extra.TRANSCRIPT";
+    public static final String EXTRA_SECTION = "app.nazzel.android.extra.SECTION";
 
     private static final int PROGRESS_NOTIFICATION = 1001;
     private static final int RESULT_NOTIFICATION = 1002;
@@ -130,6 +131,8 @@ public class DownloadService extends Service {
             String subs = intent.getStringExtra(EXTRA_SUBS);
             job.subtitles = subs == null ? "" : subs.trim();
             job.transcript = intent.getBooleanExtra(EXTRA_TRANSCRIPT, false);
+            String section = intent.getStringExtra(EXTRA_SECTION);
+            job.section = section == null ? "" : section.trim();
             store.add(job);
             State.log("اتضاف للطابور: " + url.trim());
         }
@@ -401,6 +404,12 @@ public class DownloadService extends Service {
             request.addOption("--playlist-items", job.items);
         }
         request.addOption("--no-mtime");
+        // A slice of a video, not the whole thing. It needs ffmpeg to cut and to
+        // start on a keyframe, so it is only asked for when ffmpeg is there.
+        if (job.section != null && !job.section.isEmpty() && Engine.hasFfmpeg()) {
+            request.addOption("--download-sections", "*" + job.section);
+            request.addOption("--force-keyframes-at-cuts");
+        }
         // The formats that actually ended up in the file, so a "will not play" report
         // can be answered with a codec instead of a guess.
         request.addOption("--print", "after_move:NAZZEL-CODEC %(vcodec)s|%(acodec)s|%(ext)s");

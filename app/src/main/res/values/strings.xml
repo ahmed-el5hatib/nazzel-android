@@ -162,6 +162,13 @@
     <string name="multi_queued">%1$d روابط اتحطوا في الطابور</string>
     <string name="search_hint">دوّر في اللي نزّلته</string>
     <string name="schedule_button">أنزّله في وقت تاني</string>
+    <string name="section_button">مقطع بس — من وقت لوقت</string>
+    <string name="section_title">المقطع</string>
+    <string name="section_from">من (مثال 1:30)</string>
+    <string name="section_to">لـ (مثال 3:00)</string>
+    <string name="section_bad">اكتب الوقت زي 1:30 أو 0:05:00، وخلي النهاية بعد البداية</string>
+    <string name="section_needs_ffmpeg">المقطع محتاج ffmpeg — مش موجود في النسخة دي</string>
+    <string name="section_tag">مقطع</string>
     <string name="subtitle_label">الترجمة</string>
     <string name="transcript_label">نص مكتوب</string>
     <string-array name="subtitle_names">

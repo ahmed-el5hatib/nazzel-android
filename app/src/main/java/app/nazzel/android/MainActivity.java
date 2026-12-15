@@ -264,6 +264,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         openButton.setOnClickListener(view ->
                 startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)));
         findViewById(R.id.schedule).setOnClickListener(view -> askSchedule());
+        findViewById(R.id.sectionButton).setOnClickListener(view -> askSection());
         findViewById(R.id.about).setOnClickListener(view -> AboutDialog.show(this));
     }
 
@@ -362,6 +363,89 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 }, cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE), false).show(),
                 cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH),
                 cal.get(java.util.Calendar.DAY_OF_MONTH)).show();
+    }
+
+    /**
+     * A slice of a video: the one thing a download manager can give that a player
+     * cannot. ffmpeg does the cutting, so without it the screen says so instead of
+     * silently downloading the whole file.
+     */
+    private void askSection() {
+        String url = urlField.getText().toString().trim();
+        if (url.isEmpty()) {
+            toast(getString(R.string.no_url));
+            return;
+        }
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            toast("الرابط لازم يبدأ بـ http أو https");
+            return;
+        }
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(18);
+        body.setPadding(pad, pad, pad, pad);
+        EditText from = new EditText(this);
+        from.setHint(getString(R.string.section_from));
+        from.setTextSize(13f);
+        from.setSingleLine(true);
+        body.addView(from);
+        EditText to = new EditText(this);
+        to.setHint(getString(R.string.section_to));
+        to.setTextSize(13f);
+        to.setSingleLine(true);
+        body.addView(to);
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.section_title))
+                .setView(body)
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.download), (dialog, which) -> {
+                    String start = seconds(from.getText().toString());
+                    String end = seconds(to.getText().toString());
+                    if (start == null || end == null || toSeconds(end) <= toSeconds(start)) {
+                        toast(getString(R.string.section_bad));
+                        return;
+                    }
+                    startSection(url, start + "-" + end);
+                })
+                .show();
+    }
+
+    private void startSection(String url, String range) {
+        Intent intent = new Intent(this, DownloadService.class);
+        intent.setAction(DownloadService.ACTION_START);
+        intent.putExtra(DownloadService.EXTRA_URL, url);
+        intent.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
+        intent.putExtra(DownloadService.EXTRA_PLAYLIST, false);
+        intent.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
+        intent.putExtra(DownloadService.EXTRA_TRANSCRIPT, transcriptCheck.isChecked());
+        intent.putExtra(DownloadService.EXTRA_SECTION, range);
+        startForegroundService(intent);
+        render();
+    }
+
+    /** "1:30" or "0:01:30" or "90" becomes 00:01:30, the form yt-dlp takes. */
+    private static String seconds(String typed) {
+        String clean = typed == null ? "" : typed.trim().replace('٫', ':');
+        if (clean.isEmpty() || clean.endsWith(":")) return null;
+        String[] parts = clean.split(":");
+        int total = 0;
+        try {
+            for (String part : parts) {
+                if (part.isEmpty()) return null;
+                total = total * 60 + Integer.parseInt(part);
+            }
+        } catch (NumberFormatException e) {
+            return null;
+        }
+        if (total < 0) return null;
+        return String.format(Locale.US, "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60);
+    }
+
+    private static int toSeconds(String clock) {
+        int total = 0;
+        for (String part : clock.split(":")) total = total * 60 + Integer.parseInt(part);
+        return total;
     }
 
     private void scheduleJob(String url, long at) {
@@ -662,7 +746,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             case Job.PAUSED:
                 return getString(R.string.status_paused);
             case Job.DONE:
-                return getString(R.string.status_done) + " · " + humanBytes(job.bytes);
+                return getString(R.string.status_done) + " · " + humanBytes(job.bytes)
+                        + (job.section == null || job.section.isEmpty()
+                        ? "" : " · " + getString(R.string.section_tag));
             case Job.CANCELED:
                 return getString(R.string.status_canceled);
             default:

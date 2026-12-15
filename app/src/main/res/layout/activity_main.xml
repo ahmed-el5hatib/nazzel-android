@@ -273,6 +273,18 @@
             android:textColor="@color/muted"
             android:textSize="13sp" />
 
+        <Button
+            android:id="@+id/sectionButton"
+            android:layout_width="match_parent"
+            android:layout_height="42dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_ghost"
+            android:stateListAnimator="@null"
+            android:text="@string/section_button"
+            android:textAllCaps="false"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+
         <ProgressBar
             android:id="@+id/bar"
             style="?android:attr/progressBarStyleHorizontal"

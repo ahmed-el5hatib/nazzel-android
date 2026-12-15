@@ -44,6 +44,8 @@ public final class Job {
     public String subtitles = "";
     /** Also keep the transcript as a readable text file, not only the subtitle track. */
     public boolean transcript = false;
+    /** A slice of the video, as yt-dlp's download-sections wants it: "00:01:00-00:02:30". */
+    public String section = "";
     public String folder;
 
     public Job(String id, String url) {
@@ -76,6 +78,7 @@ public final class Job {
         json.put("notBefore", notBefore);
         json.put("subtitles", subtitles);
         json.put("transcript", transcript);
+        json.put("section", section);
         json.put("folder", folder == null ? "" : folder);
         return json;
     }
@@ -98,6 +101,7 @@ public final class Job {
         job.notBefore = json.optLong("notBefore", 0L);
         job.subtitles = json.optString("subtitles", "");
         job.transcript = json.optBoolean("transcript", false);
+        job.section = json.optString("section", "");
         job.folder = json.optString("folder", "");
         return job;
     }
