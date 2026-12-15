@@ -49,8 +49,9 @@ final class AboutDialog {
         nameRow.setGravity(Gravity.CENTER_VERTICAL);
 
         ImageView icon = new ImageView(activity);
-        icon.setImageResource(R.drawable.ic_nazzel_mouse);
-        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(activity, 40), dp(activity, 40));
+        icon.setImageResource(R.drawable.logo_mark);
+        LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(dp(activity, 48), dp(activity, 48));
+        icon.setAdjustViewBounds(true);
         nameRow.addView(icon, iconParams);
 
         TextView name = new TextView(activity);
