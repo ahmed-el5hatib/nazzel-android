@@ -109,6 +109,14 @@ public class DownloadService extends Service {
             return START_NOT_STICKY;
         }
 
+        if (Scheduler.ACTION_RUN.equals(action)) {
+            startForeground(PROGRESS_NOTIFICATION,
+                    progressNotification(getString(R.string.status_starting), -1, "", true));
+            Scheduler.armNext(this);
+            ensureWorker();
+            return START_NOT_STICKY;
+        }
+
         String url = intent.getStringExtra(EXTRA_URL);
         if (url != null && !url.trim().isEmpty()) {
             Job job = new Job("job-" + System.currentTimeMillis(), url.trim());
@@ -164,6 +172,8 @@ public class DownloadService extends Service {
         } finally {
             worker = null;
             currentId = null;
+            // Whatever is still waiting for a time keeps its alarm.
+            Scheduler.armNext(this);
             if (!store.hasActive()) {
                 stopForeground(STOP_FOREGROUND_REMOVE);
                 stopSelf();

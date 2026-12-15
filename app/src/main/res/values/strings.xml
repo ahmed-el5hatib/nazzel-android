@@ -103,6 +103,12 @@
     <string name="storage_cleared">اتنضّف — المؤقت بقى %1$s</string>
     <string name="multi_queued">%1$d روابط اتحطوا في الطابور</string>
     <string name="search_hint">دوّر في اللي نزّلته</string>
+    <string name="schedule_button">أنزّله في وقت تاني</string>
+    <string name="schedule_single_only">الجدولة للروابط المفردة — شيل علامة قائمة التشغيل الأول</string>
+    <string name="schedule_past">الوقت ده عدّى — اختار وقت جاي</string>
+    <string name="schedule_note">التنبيه مش دقيق بالثانية: ممكن يتأخر شوية، والسيستم هو اللي بيصحّي التطبيق حتى لو اتقفل.</string>
+    <string name="scheduled">اتجدول: %1$s</string>
+    <string name="status_scheduled">مجدول · %1$s</string>
     <string name="row_actions">%1$s</string>
     <string name="action_open">افتح</string>
     <string name="action_rename">غيّر الاسم</string>

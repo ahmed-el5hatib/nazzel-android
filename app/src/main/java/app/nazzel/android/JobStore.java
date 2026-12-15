@@ -70,7 +70,9 @@ public final class JobStore {
     public synchronized Job nextQueued() {
         for (int i = jobs.size() - 1; i >= 0; i -= 1) {
             Job job = jobs.get(i);
-            if (Job.QUEUED.equals(job.status)) return job;
+            if (!Job.QUEUED.equals(job.status)) continue;
+            if (job.notBefore > System.currentTimeMillis()) continue;
+            return job;
         }
         return null;
     }

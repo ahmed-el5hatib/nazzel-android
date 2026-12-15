@@ -225,6 +225,7 @@ public class MainActivity extends Activity {
         updateButton.setOnClickListener(view -> updateEngine());
         openButton.setOnClickListener(view ->
                 startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)));
+        findViewById(R.id.schedule).setOnClickListener(view -> askSchedule());
         findViewById(R.id.about).setOnClickListener(view -> AboutDialog.show(this));
     }
 
@@ -283,6 +284,51 @@ public class MainActivity extends Activity {
         intent.putExtra(DownloadService.EXTRA_PLAYLIST, false);
         startForegroundService(intent);
         render();
+    }
+
+    /**
+     * A time he picks, for one link. The phone's alarm clock owns the wait, so a
+     * closed app or a restarted phone does not lose the job; the dialog says the
+     * alarm is not to the second rather than implying it is.
+     */
+    private void askSchedule() {
+        String url = urlField.getText().toString().trim();
+        if (url.isEmpty()) {
+            toast(getString(R.string.no_url));
+            return;
+        }
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            toast("الرابط لازم يبدأ بـ http أو https");
+            return;
+        }
+        if (playlistCheck.isChecked()) {
+            toast(getString(R.string.schedule_single_only));
+            return;
+        }
+        final java.util.Calendar cal = java.util.Calendar.getInstance();
+        new android.app.DatePickerDialog(this, (dateView, year, month, day) ->
+                new android.app.TimePickerDialog(this, (timeView, hour, minute) -> {
+                    cal.set(year, month, day, hour, minute, 0);
+                    cal.set(java.util.Calendar.MILLISECOND, 0);
+                    if (cal.getTimeInMillis() <= System.currentTimeMillis()) {
+                        toast(getString(R.string.schedule_past));
+                        return;
+                    }
+                    scheduleJob(url, cal.getTimeInMillis());
+                }, cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE), false).show(),
+                cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH),
+                cal.get(java.util.Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void scheduleJob(String url, long at) {
+        Job job = new Job("job-" + System.currentTimeMillis(), url);
+        job.quality = qualityValue();
+        job.notBefore = at;
+        store.add(job);
+        Scheduler.armNext(this);
+        lastHistorySize = -1;
+        renderHistory();
+        toast(getString(R.string.scheduled, Scheduler.describe(at)));
     }
 
     /** The same two actions the notification carries, so the screen and the shade agree. */
@@ -512,6 +558,9 @@ public class MainActivity extends Activity {
                 return getString(R.string.status_running) + (job.percent >= 0
                         ? String.format(Locale.US, " %.0f%%", job.percent) : "");
             case Job.QUEUED:
+                if (job.notBefore > System.currentTimeMillis()) {
+                    return getString(R.string.status_scheduled, Scheduler.describe(job.notBefore));
+                }
                 return getString(R.string.status_idle) + " — في الطابور";
             case Job.PAUSED:
                 return getString(R.string.status_paused);
@@ -666,6 +715,7 @@ public class MainActivity extends Activity {
                         askDelete(job);
                     } else {
                         store.remove(job.id);
+                        Scheduler.armNext(this);
                         lastHistorySize = -1;
                         renderHistory();
                     }
