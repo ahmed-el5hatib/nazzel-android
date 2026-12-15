@@ -44,9 +44,18 @@ fi
 
 SITE="$(find "${ROOT}" -type d -name site-packages | head -1)"
 if [ -z "${SITE}" ]; then
-  echo "::error::no site-packages in the unpacked tree"
-  echo "no site-packages in the unpacked tree" >&2
-  find "${ROOT}" -maxdepth 4 -type d -name 'python*' >&2
+  # A deb does not carry empty directories, and site-packages is empty in a fresh
+  # Termux python: it is created by the interpreter, not shipped. So the directory
+  # the interpreter lives in is the thing to find, and site-packages is made in it.
+  PYLIB="$(find "${ROOT}" -type d -name 'python3.*' | head -1)"
+  if [ -n "${PYLIB}" ]; then
+    mkdir -p "${PYLIB}/site-packages"
+    SITE="${PYLIB}/site-packages"
+    echo "made ${SITE} (the deb carries no empty site-packages)"
+  fi
+fi
+if [ -z "${SITE}" ]; then
+  echo "::error::no site-packages and no python3.* directory: $(find "${ROOT}" -maxdepth 5 -type d | head -25 | tr '\n' '|')"
   exit 1
 fi
 
