@@ -45,6 +45,28 @@ public class CaptureActivity extends Activity {
             finish();
             return;
         }
+        try {
+            build();
+        } catch (Throwable t) {
+            // Whatever the capture cannot do on this phone, it must not take the app with
+            // it: the visible browser is always a working answer for the same page.
+            State.log("الالتقاط المخفي ما اشتغلش: " + (t.getMessage() == null ? t.toString() : t.getMessage()));
+            openVisibleBrowser();
+        }
+    }
+
+    private void openVisibleBrowser() {
+        try {
+            Intent browser = new Intent(this, BrowserActivity.class);
+            browser.putExtra("url", pageUrl);
+            startActivity(browser);
+        } catch (Throwable ignored) {
+            // Nothing left to try; the app stays alive.
+        }
+        finish();
+    }
+
+    private void build() {
 
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
