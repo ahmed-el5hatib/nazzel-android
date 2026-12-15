@@ -102,6 +102,12 @@ public class BrowserActivity extends Activity {
                 progress.setVisibility(View.GONE);
                 address.setText(url);
                 collectFromPage(view);
+                // A player sets its source a moment after the page is done: Facebook's
+                // reel, for one, is empty at onPageFinished and full a second later.
+                // Three more looks cost nothing and catch it.
+                for (long delay : new long[]{1500, 4000, 9000, 15000}) {
+                    web.postDelayed(() -> collectFromPage(web), delay);
+                }
             }
 
             /**

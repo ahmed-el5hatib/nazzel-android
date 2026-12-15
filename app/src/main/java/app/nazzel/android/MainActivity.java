@@ -287,6 +287,19 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             toast("الرابط لازم يبدأ بـ http أو https");
             return;
         }
+        // Facebook answers a plain request with an error page and only a real browser
+        // gets the video, so the engine has nothing to parse there. The page's own
+        // player does expose the file and the in-app browser already lists what a page
+        // fetches. Sending him there first is honest: a download that would fail, then
+        // a wall, helps nobody. The other sites below still get the engine first,
+        // because it does work on them, and fall back to the browser when it does not.
+        if (browserFirst(url)) {
+            Intent browser = new Intent(this, BrowserActivity.class);
+            browser.putExtra("url", url);
+            startActivity(browser);
+            toast(getString(R.string.facebook_in_browser));
+            return;
+        }
         // He often copies a handful of links at once; each becomes its own job, and
         // the playlist chooser is skipped because it is about one list, not many links.
         List<String> links = new ArrayList<>();
@@ -895,6 +908,13 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                     startActivityForResult(create, REQUEST_EXPORT);
                 })
                 .show();
+    }
+
+    /** The sites that answer only a real browser, not a request. */
+    static boolean browserFirst(String url) {
+        String lower = url == null ? "" : url.toLowerCase(Locale.US);
+        return lower.contains("facebook.com/") || lower.contains("fb.watch/")
+                || lower.contains("fb.me/") || lower.contains("//fb.com/");
     }
 
     private static String dayStamp() {

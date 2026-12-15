@@ -41,6 +41,14 @@ public final class Errors {
                 || lower.contains("failed to parse") || lower.contains("no video formats"))) {
             return new Message("فيسبوك مش مدعوم في النسخة دي — بيطلب انتحال متصفح والنسخة دي مش بتعمله.", NONE);
         }
+        // The engine got a page but the site wanted a session. The in-app browser
+        // plays the same page and lists the file it fetches, so point there.
+        if ((lower.contains("[instagram]") || lower.contains("instagram"))
+                || (lower.contains("[twitter]") || lower.contains("twitter"))
+                || (lower.contains("[tiktok]") || lower.contains("tiktok"))
+                || (lower.contains("[reddit]") || lower.contains("reddit"))) {
+            return new Message("الموقع ده محتاج جلسة أو سكربت مش متاح للمحرك. افتحه في المتصفح — الفيديو بيشتغل هناك وملفه بيظهر تحت.", NONE);
+        }
         if (lower.contains("sign in to confirm") || lower.contains("not a bot")) {
             return new Message("يوتيوب طلب تأكيد إنك مش بوت. تحديث yt-dlp بيحل ده غالبًا.", UPDATE);
         }
