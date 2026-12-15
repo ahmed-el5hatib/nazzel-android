@@ -1,0 +1,264 @@
+run: 49541071003  ref: refs/tags/engine-v0.1.6  at: 2026-12-15T12:48:17Z
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root       145G   71G   74G  49% /
+
+===== /tmp/arm64.log =====
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_intrinsics.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_jit.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_list.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_llist.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_lock.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_long.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_magic_number.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_memoryobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_mimalloc.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_modsupport.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_moduleobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_namespace.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_object.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_object_alloc.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_object_deferred.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_object_stack.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_object_state.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_obmalloc.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_obmalloc_init.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_opcode_metadata.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_opcode_utils.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_optimizer.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_parking_lot.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_parser.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pathconfig.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pyarena.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pyatomic_ft_wrappers.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pybuffer.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pyerrors.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pyhash.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pylifecycle.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pymath.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pymem.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pymem_init.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pystate.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pystats.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pythonrun.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_pythread.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_qsbr.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_range.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_runtime.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_runtime_init.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_runtime_init_generated.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_runtime_structs.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_semaphore.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_setobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_signal.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_sliceobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_stackref.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_stats.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_strhex.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_structs.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_structseq.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_symtable.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_sysmodule.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_template.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_time.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_token.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_traceback.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_tracemalloc.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_tstate.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_tuple.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_typedefs.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_typeobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_typevarobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_ucnhash.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_unicodeobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_unicodeobject_generated.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_unionobject.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_uniqueid.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_uop_ids.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_uop_metadata.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_warnings.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/pycore_weakref.h /data/data/com.termux/files/usr/include/python3.14/internal
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/mimalloc/mimalloc-stats.h /data/data/com.termux/files/usr/include/python3.14/internal/mimalloc
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/mimalloc/mimalloc.h /data/data/com.termux/files/usr/include/python3.14/internal/mimalloc
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/mimalloc/mimalloc/atomic.h /data/data/com.termux/files/usr/include/python3.14/internal/mimalloc/mimalloc
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/mimalloc/mimalloc/internal.h /data/data/com.termux/files/usr/include/python3.14/internal/mimalloc/mimalloc
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/mimalloc/mimalloc/prim.h /data/data/com.termux/files/usr/include/python3.14/internal/mimalloc/mimalloc
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/mimalloc/mimalloc/track.h /data/data/com.termux/files/usr/include/python3.14/internal/mimalloc/mimalloc
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Include/internal/mimalloc/mimalloc/types.h /data/data/com.termux/files/usr/include/python3.14/internal/mimalloc/mimalloc
+echo /usr/bin/install -c -m 644 pyconfig.h /data/data/com.termux/files/usr/include/python3.14/pyconfig.h
+/usr/bin/install -c -m 644 pyconfig.h /data/data/com.termux/files/usr/include/python3.14/pyconfig.h
+/usr/bin/install -c -m 644 pyconfig.h /data/data/com.termux/files/usr/include/python3.14/pyconfig.h
+Creating directory /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android
+/usr/bin/install -c -m 644 Modules/config.c /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/config.c
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Modules/config.c.in /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/config.c.in
+/usr/bin/install -c -m 644 Makefile /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/Makefile
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Modules/Setup /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/Setup
+/usr/bin/install -c -m 644 Modules/Setup.bootstrap /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/Setup.bootstrap
+/usr/bin/install -c -m 644 Modules/Setup.stdlib /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/Setup.stdlib
+/usr/bin/install -c -m 644 Modules/Setup.local /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/Setup.local
+/usr/bin/install -c -m 644 Misc/python.pc /data/data/com.termux/files/usr/lib/pkgconfig/python-3.14.pc
+/usr/bin/install -c -m 644 Misc/python-embed.pc /data/data/com.termux/files/usr/lib/pkgconfig/python-3.14-embed.pc
+/usr/bin/install -c /home/builder/.termux-build/python/src/Modules/makesetup /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/makesetup
+/usr/bin/install -c /home/builder/.termux-build/python/src/install-sh /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/install-sh
+/usr/bin/install -c python-config.py /data/data/com.termux/files/usr/lib/python3.14/config-3.14-aarch64-linux-android/python-config.py
+/usr/bin/install -c python-config /data/data/com.termux/files/usr/bin/python3.14-config
+/usr/bin/install -c build/scripts-3.14/idle3.14 /data/data/com.termux/files/usr/bin/idle3.14
+/usr/bin/install -c build/scripts-3.14/pydoc3.14 /data/data/com.termux/files/usr/bin/pydoc3.14
+Creating directory /data/data/com.termux/files/usr/lib/python3.14/lib-dynload
+/usr/bin/install -c -m 755 Modules/array.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/array.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_asyncio.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_asyncio.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_bisect.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_bisect.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_csv.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_csv.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_heapq.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_heapq.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_json.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_json.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_lsprof.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_lsprof.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_pickle.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_pickle.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_queue.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_queue.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_random.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_random.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_remote_debugging.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_remote_debugging.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_struct.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_struct.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_interpreters.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_interpreters.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_interpchannels.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_interpchannels.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_interpqueues.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_interpqueues.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_zoneinfo.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_zoneinfo.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/math.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/math.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/cmath.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/cmath.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_statistics.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_statistics.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_decimal.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_decimal.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/binascii.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/binascii.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_bz2.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_bz2.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_lzma.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_lzma.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_zstd.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_zstd.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/zlib.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/zlib.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_dbm.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_dbm.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_gdbm.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_gdbm.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/readline.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/readline.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_md5.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_md5.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_sha1.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_sha1.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_sha2.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_sha2.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_sha3.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_sha3.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_blake2.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_blake2.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_hmac.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_hmac.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/pyexpat.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/pyexpat.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_elementtree.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_elementtree.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_codecs_cn.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_codecs_cn.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_codecs_hk.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_codecs_hk.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_codecs_iso2022.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_codecs_iso2022.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_codecs_jp.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_codecs_jp.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_codecs_kr.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_codecs_kr.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_codecs_tw.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_codecs_tw.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_multibytecodec.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_multibytecodec.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/unicodedata.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/unicodedata.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/fcntl.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/fcntl.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/grp.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/grp.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/mmap.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/mmap.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_posixsubprocess.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_posixsubprocess.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/resource.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/resource.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/select.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/select.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_socket.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_socket.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/syslog.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/syslog.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/termios.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/termios.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_posixshmem.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_posixshmem.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_multiprocessing.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_multiprocessing.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_ctypes.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_ctypes.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_curses.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_curses.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_curses_panel.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_curses_panel.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_sqlite3.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_sqlite3.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_ssl.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_ssl.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_hashlib.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_hashlib.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/xxsubtype.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/xxsubtype.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_xxtestfuzz.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_xxtestfuzz.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testbuffer.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testbuffer.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testinternalcapi.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testinternalcapi.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testcapi.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testcapi.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testlimitedcapi.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testlimitedcapi.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testclinic.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testclinic.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testclinic_limited.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testclinic_limited.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testimportmultiple.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testimportmultiple.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testmultiphase.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testmultiphase.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_testsinglephase.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_testsinglephase.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/_ctypes_test.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/_ctypes_test.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/xxlimited.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/xxlimited.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 755 Modules/xxlimited_35.cpython-314-aarch64-linux-android.so /data/data/com.termux/files/usr/lib/python3.14/lib-dynload/xxlimited_35.cpython-314-aarch64-linux-android.so
+/usr/bin/install -c -m 644 /home/builder/.termux-build/python/src/Misc/python.man \
+	/data/data/com.termux/files/usr/share/man/man1/python3.14.1
+if test ! -d /data/data/com.termux/files/usr/lib/pkgconfig; then \
+	echo "Creating directory /data/data/com.termux/files/usr/lib/pkgconfig"; \
+	/usr/bin/install -c -d -m 755 /data/data/com.termux/files/usr/lib/pkgconfig; \
+fi
+if test -f /data/data/com.termux/files/usr/bin/python3 -o -h /data/data/com.termux/files/usr/bin/python3; \
+then rm -f /data/data/com.termux/files/usr/bin/python3; \
+else true; \
+fi
+(cd /data/data/com.termux/files/usr/bin; ln -s python3.14 python3)
+if test "3.14" != "3.14"; then \
+	rm -f /data/data/com.termux/files/usr/bin/python3.14-config; \
+	(cd /data/data/com.termux/files/usr/bin; ln -s python3.14-config python3.14-config); \
+	rm -f /data/data/com.termux/files/usr/lib/pkgconfig/python-3.14.pc; \
+	(cd /data/data/com.termux/files/usr/lib/pkgconfig; ln -s python-3.14.pc python-3.14.pc); \
+	rm -f /data/data/com.termux/files/usr/lib/pkgconfig/python-3.14-embed.pc; \
+	(cd /data/data/com.termux/files/usr/lib/pkgconfig; ln -s python-3.14-embed.pc python-3.14-embed.pc); \
+fi
+rm -f /data/data/com.termux/files/usr/bin/python3-config
+(cd /data/data/com.termux/files/usr/bin; ln -s python3.14-config python3-config)
+rm -f /data/data/com.termux/files/usr/lib/pkgconfig/python3.pc
+(cd /data/data/com.termux/files/usr/lib/pkgconfig; ln -s python-3.14.pc python3.pc)
+rm -f /data/data/com.termux/files/usr/lib/pkgconfig/python3-embed.pc
+(cd /data/data/com.termux/files/usr/lib/pkgconfig; ln -s python-3.14-embed.pc python3-embed.pc)
+rm -f /data/data/com.termux/files/usr/bin/idle3
+(cd /data/data/com.termux/files/usr/bin; ln -s idle3.14 idle3)
+rm -f /data/data/com.termux/files/usr/bin/pydoc3
+(cd /data/data/com.termux/files/usr/bin; ln -s pydoc3.14 pydoc3)
+if test "x" != "x" ; then \
+	rm -f /data/data/com.termux/files/usr/bin/python3-32; \
+	(cd /data/data/com.termux/files/usr/bin; ln -s python3.14-32 python3-32) \
+fi
+if test "x" != "x" ; then \
+	rm -f /data/data/com.termux/files/usr/bin/python3-intel64; \
+	(cd /data/data/com.termux/files/usr/bin; ln -s python3.14-intel64 python3-intel64) \
+fi
+rm -f /data/data/com.termux/files/usr/share/man/man1/python3.1
+(cd /data/data/com.termux/files/usr/share/man/man1; ln -s python3.14.1 python3.1)
+if test "xno" != "xno"  ; then \
+	case no in \
+		upgrade) ensurepip="--upgrade" ;; \
+		install|*) ensurepip="" ;; \
+	esac; \
+	 _PYTHON_PROJECT_BASE=/home/builder/.termux-build/python/build _PYTHON_HOST_PLATFORM=android-aarch64 PYTHONPATH=/home/builder/.termux-build/python/src/Lib _PYTHON_SYSCONFIGDATA_NAME=_sysconfigdata__android_aarch64-linux-android _PYTHON_SYSCONFIGDATA_PATH=/home/builder/.termux-build/python/build/build/lib.android-24-arm64_v8a-3.14 python3.14 -m ensurepip \
+		$ensurepip --root=/ ; \
+fi
+Installing licenses (custom) for package 'python'
+'/home/builder/.termux-build/python/src/LICENSE' -> '/data/data/com.termux/files/usr/share/doc/python/LICENSE'
+termux-elf-cleaner: Replacing unsupported DF_1_* flags 134217729 with 1 in './bin/python3.14'
+termux-elf-cleaner: Removing the DT_AARCH64_BTI_PLT dynamic section entry from './lib/libpython3.so'
+INFO: Skip shebang fix for './bin/pydoc3.14' as shebang '#!/data/data/com.termux/files/usr/bin/python3.14' already valid
+INFO: Skip shebang fix for './bin/idle3.14' as shebang '#!/data/data/com.termux/files/usr/bin/python3.14' already valid
+INFO: Skip shebang fix for './bin/py3compile' as shebang '#!/data/data/com.termux/files/usr/bin/python3.14' already valid
+INFO: Skip shebang fix for './bin/py3clean' as shebang '#!/data/data/com.termux/files/usr/bin/python3.14' already valid
+INFO: Skip shebang fix for './lib/python3.14/config-3.14-aarch64-linux-android/python-config.py' as shebang '#!/data/data/com.termux/files/usr/bin/python3.14' already valid
+INFO: READELF=llvm-readelf ... /home/builder/.termux-build/_cache/android-r30-api-24-v0/bin/llvm-readelf
+INFO: Generating undefined symbols regex to /tmp/tmp.l6D2i0AKIF
+INFO: Done ... 0s
+INFO: Total symbols 2385
+INFO: Generating OpenMP symbols regex to /tmp/tmp.UcqHv1ry7u
+INFO: Done ... 1s
+INFO: Total OpenMP symbols 2576
+INFO: Identifying files
+INFO: Done ... 0s
+INFO: Found 80 ELF files / 962 total files
+INFO: Running symbol checks on 80 ELF files with nproc=4
+INFO: Done ... 5s
+INFO: Found ELF files with undefined symbols
+SKIP: ./lib/python3.14/config-3.14-aarch64-linux-android/libpython3.14.a
+SKIP: ./lib/python3.14/config-3.14-aarch64-linux-android/python.o
+INFO: Done ... 15s
+INFO: Found 0 ELF files with undefined symbols after exclusion
+termux - build of 'python' done
+
+===== /tmp/armv7.log =====
+(no log)
+
+===== /tmp/bundle.log =====
+made /tmp/tmp.S3B3xg7FFM/data/data/com.termux/files/usr/lib/python3.14/site-packages (the deb carries no empty site-packages)
+fetching curl_cffi-0.17.1-cp314-cp314-android_24_arm64_v8a.whl
+curl_cffi unpacked into /tmp/tmp.S3B3xg7FFM/data/data/com.termux/files/usr/lib/python3.14/site-packages
+./scripts/build-bundle.sh: line 73: cd: /tmp/tmp.S3B3xg7FFM/data/youtubedl-android/usr: No such file or directory
