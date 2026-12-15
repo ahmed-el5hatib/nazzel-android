@@ -62,7 +62,6 @@
     <string name="playlist_archive">One archive (zip)</string>
     <string name="fix_update">Update yt-dlp</string>
     <string name="fix_retry">Try again</string>
-    <string name="about_phone">Phone</string>
     <string name="nav_queue">Queue</string>
     <string name="nav_library">Library</string>
     <string name="menu">Menu</string>

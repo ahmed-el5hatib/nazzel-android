@@ -27,8 +27,6 @@ import android.widget.Toast;
 final class AboutDialog {
 
     /** The only external addresses this app opens, the same two the desktop app allows. */
-    /** His number, in the form a dialer wants. */
-    private static final String PHONE = "+201094929531";
 
     private static final String[][] LINKS = {
             {"github.com/ahmed-el5hatib", "https://github.com/ahmed-el5hatib"},
@@ -76,18 +74,6 @@ final class AboutDialog {
                         + (Engine.hasFfmpeg() ? " · ffmpeg" : ""));
         addRow(activity, body, activity.getString(R.string.about_built_with), "Java, Android SDK");
         addRow(activity, body, activity.getString(R.string.about_by), activity.getString(R.string.about_by_name));
-
-        // His number, tappable: it opens the dialer with it filled in, never a call on its own.
-        TextView phone = text(activity, activity.getString(R.string.about_phone) + "  " + PHONE, 12.5f, R.color.accent);
-        phone.setPadding(0, dp(activity, 6), 0, dp(activity, 2));
-        phone.setOnClickListener(view -> {
-            try {
-                activity.startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + PHONE)));
-            } catch (Exception e) {
-                Toast.makeText(activity, PHONE, Toast.LENGTH_LONG).show();
-            }
-        });
-        body.addView(phone);
 
         for (String[] link : LINKS) {
             Button open = new Button(activity);
