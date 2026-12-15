@@ -455,6 +455,11 @@
             android:text="@string/nav_library" />
 
         <TextView
+            android:id="@+id/navBrowser"
+            style="@style/NavRow"
+            android:text="@string/nav_browser" />
+
+        <TextView
             android:id="@+id/navStats"
             style="@style/NavRow"
             android:text="@string/nav_stats" />

@@ -68,6 +68,15 @@
     <string name="nav_update">التحديث</string>
     <string name="nav_stats">إحصائيات</string>
     <string name="widget_paste">لصق وتنزيل</string>
+    <string name="nav_browser">المتصفح</string>
+    <string name="browser_hint">اكتب عنوان أو الصق رابط</string>
+    <string name="browser_go">افتح</string>
+    <string name="sniff_title">ملفات الصفحة</string>
+    <string name="sniff_empty">لسه مفيش ملفات — افتح صفحة فيها فيديو أو ملف وهتلاقيها هنا</string>
+    <string name="sniff_clear">نضّف</string>
+    <string name="sniff_take">نزّل</string>
+    <string name="sniff_queued">اتحط في الطابور</string>
+    <string name="sniff_count">%1$d</string>
     <string name="widget_open">افتح نزّل</string>
     <string name="paste_empty">الحافظة فاضية — انسخ رابط الأول</string>
     <string name="stats_title">إحصائيات التنزيل</string>
