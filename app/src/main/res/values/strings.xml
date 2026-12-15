@@ -66,4 +66,22 @@
     <string name="nav_queue">الطابور</string>
     <string name="nav_library">المكتبة</string>
     <string name="menu">القائمة</string>
+    <string name="nav_update">التحديث</string>
+    <string name="update_title">تحديث التطبيق</string>
+    <string name="update_checking">بفحص لو فيه نسخة جديدة…</string>
+    <string name="update_current">عندك</string>
+    <string name="update_latest">المنشور</string>
+    <string name="update_now">نزّل التحديث</string>
+    <string name="update_install">افتح المثبّت</string>
+    <string name="update_available">فيه نسخة جديدة</string>
+    <string name="update_up_to_date">أنت على آخر إصدار</string>
+    <string name="update_downloading">بينزّل التحديث…</string>
+    <string name="update_verified">التنزيل اتأكد من الـ SHA-256</string>
+    <string name="update_verifying">بتأكد الملف…</string>
+    <string name="update_bad_hash">الملف ناقص أو اتغيّر — اتمسح. جرّب تاني.</string>
+    <string name="update_busy">استنى التحميل اللي شغال يخلص الأول</string>
+    <string name="update_allow">اسمح لـ نزّل إنه يثبّت تطبيقات، وارجع هنا</string>
+    <string name="update_need_sources">لازم تسمح لـ نزّل إنه يثبّت تطبيقات من الإعدادات</string>
+    <string name="update_failed">مش عارف أوصل للتحديث: %1$s</string>
+    <string name="update_banner">نسخة جديدة %1$s جاهزة — دوس هنا</string>
 </resources>

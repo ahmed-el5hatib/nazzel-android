@@ -10,6 +10,10 @@ public final class Prefs {
     private static final String WIFI_ONLY = "wifiOnly";
     private static final String PLAYLIST_ARCHIVE = "playlistArchive";
     private static final String POSITION_PREFIX = "pos:";
+    private static final String UPDATE_READY_PATH = "updateReadyPath";
+    private static final String UPDATE_READY_HASH = "updateReadyHash";
+    private static final String UPDATE_READY_VERSION = "updateReadyVersion";
+    private static final String UPDATE_CHECKED_AT = "updateCheckedAt";
 
     private Prefs() {}
 
@@ -33,6 +37,44 @@ public final class Prefs {
 
     public static void setPlaylistArchive(Context context, boolean value) {
         prefs(context).edit().putBoolean(PLAYLIST_ARCHIVE, value).apply();
+    }
+
+    /** A verified APK waiting for the installer: where it is, its hash, and which version it is. */
+    public static void setUpdateReady(Context context, String path, String hash, String version) {
+        prefs(context).edit()
+                .putString(UPDATE_READY_PATH, path)
+                .putString(UPDATE_READY_HASH, hash)
+                .putString(UPDATE_READY_VERSION, version)
+                .apply();
+    }
+
+    public static String updateReadyPath(Context context) {
+        return prefs(context).getString(UPDATE_READY_PATH, "");
+    }
+
+    public static String updateReadyHash(Context context) {
+        return prefs(context).getString(UPDATE_READY_HASH, "");
+    }
+
+    public static String updateReadyVersion(Context context) {
+        return prefs(context).getString(UPDATE_READY_VERSION, "");
+    }
+
+    public static void clearUpdateReady(Context context) {
+        prefs(context).edit()
+                .remove(UPDATE_READY_PATH)
+                .remove(UPDATE_READY_HASH)
+                .remove(UPDATE_READY_VERSION)
+                .apply();
+    }
+
+    /** When the release feed was last read, so the app asks at most a few times a day. */
+    public static long updateCheckedAt(Context context) {
+        return prefs(context).getLong(UPDATE_CHECKED_AT, 0L);
+    }
+
+    public static void setUpdateCheckedAt(Context context, long millis) {
+        prefs(context).edit().putLong(UPDATE_CHECKED_AT, millis).apply();
     }
 
     /** Where the player stopped in this file, in milliseconds. */

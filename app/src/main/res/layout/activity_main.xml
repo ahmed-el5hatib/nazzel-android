@@ -99,6 +99,18 @@
             android:textSize="13sp"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/updateBanner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:fontFamily="@font/cairo"
+            android:padding="12dp"
+            android:textColor="@color/green"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <EditText
             android:id="@+id/url"
             android:layout_width="match_parent"
@@ -376,6 +388,11 @@
             android:id="@+id/navLibrary"
             style="@style/NavRow"
             android:text="@string/nav_library" />
+
+        <TextView
+            android:id="@+id/navUpdate"
+            style="@style/NavRow"
+            android:text="@string/nav_update" />
 
         <TextView
             android:id="@+id/navAbout"

@@ -46,6 +46,9 @@ public class MainActivity extends Activity {
     private android.widget.CheckBox playlistCheck;
     private android.widget.CheckBox archiveCheck;
     private TextView clipboardChip;
+    private TextView updateBanner;
+    /** The newest release this app has seen, so the banner and the dialog agree. */
+    private Updater.Info latestRelease;
     private JobStore store;
     private androidx.drawerlayout.widget.DrawerLayout drawer;
     /** Queue shows everything; the library shows only what is finished. */
@@ -87,6 +90,39 @@ public class MainActivity extends Activity {
         super.onResume();
         handler.post(tick);
         offerClipboard();
+        // Coming back from the "install unknown apps" switch finishes a waiting install.
+        Updater.resumePending(this);
+        checkForUpdate(false);
+    }
+
+    /**
+     * The release feed is read at most a few times a day on its own, and on every
+     * open when he asks. A check costs one small request; a download costs him data,
+     * so that only ever happens on his tap, and never while a download is running.
+     */
+    private void checkForUpdate(boolean force) {
+        long last = Prefs.updateCheckedAt(this);
+        long sixHours = 6L * 60L * 60L * 1000L;
+        if (!force && System.currentTimeMillis() - last < sixHours) {
+            Updater.Info known = latestRelease;
+            if (known != null && known.newer) showUpdateBanner(known);
+            return;
+        }
+        new Thread(() -> {
+            Updater.Info info = Updater.check(this);
+            Prefs.setUpdateCheckedAt(this, System.currentTimeMillis());
+            runOnUiThread(() -> {
+                latestRelease = info;
+                if (info.error == null && info.newer) showUpdateBanner(info);
+            });
+        }, "nazzel-update-check").start();
+    }
+
+    private void showUpdateBanner(Updater.Info info) {
+        if (updateBanner == null) return;
+        updateBanner.setText(getString(R.string.update_banner, info.version));
+        updateBanner.setVisibility(View.VISIBLE);
+        updateBanner.setOnClickListener(view -> UpdateDialog.show(this, info));
     }
 
     /**
@@ -133,6 +169,7 @@ public class MainActivity extends Activity {
         wifiCheck = findViewById(R.id.wifi);
         qualitySpinner = findViewById(R.id.quality);
         clipboardChip = findViewById(R.id.clipboardChip);
+        updateBanner = findViewById(R.id.updateBanner);
         qualitySpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.quality_names)));
         playlistCheck = findViewById(R.id.playlist);
         archiveCheck = findViewById(R.id.archive);
@@ -153,6 +190,10 @@ public class MainActivity extends Activity {
                 androidx.core.view.GravityCompat.START));
         findViewById(R.id.navQueue).setOnClickListener(view -> showScreen(false));
         findViewById(R.id.navLibrary).setOnClickListener(view -> showScreen(true));
+        findViewById(R.id.navUpdate).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            UpdateDialog.show(this, latestRelease);
+        });
         findViewById(R.id.navAbout).setOnClickListener(view -> {
             drawer.closeDrawers();
             AboutDialog.show(this);
