@@ -355,6 +355,31 @@ public class MainActivity extends Activity {
             row.setOnClickListener(view -> openSaved(job.fileUri,
                     job.fileName == null || job.fileName.isEmpty() ? job.title : job.fileName));
         }
+        if (Job.ERROR.equals(job.status) && job.errorAction != null
+                && !Errors.NONE.equals(job.errorAction)) {
+            Button fix = new Button(this);
+            fix.setText(Errors.UPDATE.equals(job.errorAction)
+                    ? getString(R.string.fix_update) : getString(R.string.fix_retry));
+            fix.setAllCaps(false);
+            fix.setTextSize(12.5f);
+            fix.setTextColor(getColor(R.color.accent));
+            fix.setBackgroundResource(R.drawable.bg_ghost);
+            fix.setStateListAnimator(null);
+            LinearLayout.LayoutParams fixParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
+            fixParams.topMargin = dp(8);
+            fix.setOnClickListener(view -> {
+                if (Errors.UPDATE.equals(job.errorAction)) {
+                    updateEngine();
+                } else {
+                    Intent intent = new Intent(this, DownloadService.class);
+                    intent.setAction(DownloadService.ACTION_RETRY);
+                    intent.putExtra(DownloadService.EXTRA_JOB, job.id);
+                    startService(intent);
+                }
+            });
+            row.addView(fix, fixParams);
+        }
         return row;
     }
 

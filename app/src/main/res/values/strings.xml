@@ -60,4 +60,6 @@
     </string-array>
     <string name="playlist">قائمة تشغيل</string>
     <string name="playlist_archive">أرشيف واحد (zip)</string>
+    <string name="fix_update">حدّث yt-dlp</string>
+    <string name="fix_retry">جرّب تاني</string>
 </resources>

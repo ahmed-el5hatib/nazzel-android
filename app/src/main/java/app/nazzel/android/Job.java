@@ -29,6 +29,8 @@ public final class Job {
     public String fileName;
     public long bytes;
     public String error;
+    /** update, retry or none - what the failed row offers as a fix. */
+    public String errorAction = "none";
     public long createdAt = System.currentTimeMillis();
     /** best, 1080, 720, 480 or audio. One choice for the whole job. */
     public String quality = "best";
@@ -58,6 +60,7 @@ public final class Job {
         json.put("name", fileName == null ? "" : fileName);
         json.put("bytes", bytes);
         json.put("error", error == null ? "" : error);
+        json.put("errorAction", errorAction == null ? "none" : errorAction);
         json.put("at", createdAt);
         json.put("quality", quality);
         json.put("playlist", playlist);
@@ -75,6 +78,7 @@ public final class Job {
         job.fileName = json.optString("name", "");
         job.bytes = json.optLong("bytes", 0);
         job.error = json.optString("error", "");
+        job.errorAction = json.optString("errorAction", "none");
         job.createdAt = json.optLong("at", System.currentTimeMillis());
         job.quality = json.optString("quality", "best");
         job.playlist = json.optBoolean("playlist", false);

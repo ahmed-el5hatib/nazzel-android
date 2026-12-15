@@ -43,6 +43,8 @@ public class DownloadService extends Service {
     public static final String ACTION_PAUSE = "app.nazzel.android.action.PAUSE";
     public static final String ACTION_RESUME = "app.nazzel.android.action.RESUME";
     public static final String ACTION_CANCEL = "app.nazzel.android.action.CANCEL";
+    public static final String ACTION_RETRY = "app.nazzel.android.action.RETRY";
+    public static final String EXTRA_JOB = "app.nazzel.android.extra.JOB";
     public static final String EXTRA_URL = "app.nazzel.android.extra.URL";
     public static final String EXTRA_QUALITY = "app.nazzel.android.extra.QUALITY";
     public static final String EXTRA_PLAYLIST = "app.nazzel.android.extra.PLAYLIST";
@@ -89,6 +91,20 @@ public class DownloadService extends Service {
         }
         if (ACTION_CANCEL.equals(action)) {
             cancelCurrent();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_RETRY.equals(action)) {
+            String id = intent.getStringExtra(EXTRA_JOB);
+            Job failed = id == null ? null : store.get(id);
+            if (failed != null) {
+                failed.status = Job.QUEUED;
+                failed.error = null;
+                failed.percent = -1f;
+                store.save();
+                startForeground(PROGRESS_NOTIFICATION,
+                        progressNotification(getString(R.string.status_starting), -1, "", true));
+                ensureWorker();
+            }
             return START_NOT_STICKY;
         }
 
@@ -303,7 +319,11 @@ public class DownloadService extends Service {
                 State.message = getString(R.string.status_canceled);
             } else {
                 job.status = Job.ERROR;
-                job.error = friendly(t);
+                String raw = t.getMessage() == null ? t.toString() : t.getMessage();
+                Errors.Message friendly = Errors.translate(raw);
+                job.error = friendly.text;
+                job.errorAction = friendly.action;
+                State.log(raw);
                 store.save();
                 State.status = State.ERROR;
                 State.error = job.error;
