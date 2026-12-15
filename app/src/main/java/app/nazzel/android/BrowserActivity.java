@@ -43,6 +43,8 @@ public class BrowserActivity extends Activity {
     private static final int MAX_SNIFFED = 40;
 
     private WebView web;
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean closed;
     private EditText address;
     private ProgressBar progress;
     private LinearLayout sniffList;
@@ -106,7 +108,7 @@ public class BrowserActivity extends Activity {
                 // reel, for one, is empty at onPageFinished and full a second later.
                 // Three more looks cost nothing and catch it.
                 for (long delay : new long[]{1500, 4000, 9000, 15000}) {
-                    web.postDelayed(() -> collectFromPage(web), delay);
+                    handler.postDelayed(() -> collectFromPage(web), delay);
                 }
             }
 
@@ -144,6 +146,7 @@ public class BrowserActivity extends Activity {
 
     /** Media elements the page holds, even ones it has not fetched yet. */
     private void collectFromPage(WebView view) {
+        if (closed || view == null || isFinishing() || isDestroyed()) return;
         String js = "(function(){var out=[];"
                 + "document.querySelectorAll('video,audio,source').forEach(function(el){"
                 + "if(el.src)out.push(el.src);"
@@ -260,6 +263,24 @@ public class BrowserActivity extends Activity {
 
     private int dp(int value) {
         return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    @Override
+    protected void onDestroy() {
+        closed = true;
+        handler.removeCallbacksAndMessages(null);
+        if (web != null) {
+            try {
+                android.view.ViewGroup parent = (android.view.ViewGroup) web.getParent();
+                if (parent != null) parent.removeView(web);
+                web.stopLoading();
+                web.destroy();
+            } catch (Throwable ignored) {
+                // Closing a page must never be what closes the app.
+            }
+            web = null;
+        }
+        super.onDestroy();
     }
 
     @Override
