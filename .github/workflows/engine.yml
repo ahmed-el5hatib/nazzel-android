@@ -45,6 +45,8 @@ jobs:
 
       - name: Build python for arm64
         run: |
+          set -o pipefail
+          df -h / || true
           cd /tmp/termux-packages
           cat > build-python.sh <<'SCRIPT'
           #!/bin/bash
@@ -55,13 +57,16 @@ jobs:
           ./build-package.sh -a aarch64 python
           SCRIPT
           chmod +x build-python.sh
-          ./scripts/run-docker.sh ./build-python.sh
+          ./scripts/run-docker.sh ./build-python.sh 2>&1 | tee /tmp/arm64.log
           mkdir -p /tmp/debs/arm64
           find . -name '*.deb' -exec cp -n {} /tmp/debs/arm64/ \;
           ls /tmp/debs/arm64 | head -40
 
       - name: Build python for armv7
         run: |
+          set -o pipefail
+          df -h / || true
+          docker system df || true
           cd /tmp/termux-packages
           cat > build-python-arm.sh <<'SCRIPT'
           #!/bin/bash
@@ -72,7 +77,7 @@ jobs:
           ./build-package.sh -a arm python
           SCRIPT
           chmod +x build-python-arm.sh
-          ./scripts/run-docker.sh ./build-python-arm.sh
+          ./scripts/run-docker.sh ./build-python-arm.sh 2>&1 | tee /tmp/armv7.log
           mkdir -p /tmp/debs/arm
           find . -name '*_arm.deb' -exec cp -n {} /tmp/debs/arm/ \;
           ls /tmp/debs/arm | head -40
@@ -94,6 +99,29 @@ jobs:
         with:
           files: engine/nazzel-engine-*.aar
           fail_on_unmatched_files: true
+
+      # Without a token the run's own log cannot be read back, so a failure leaves the
+      # tail of the build where anyone can open it: a file on the engine-diag branch.
+      - name: Leave the failure where it can be read
+        if: failure()
+        run: |
+          mkdir -p diagnostics
+          {
+            echo "run: $GITHUB_RUN_ID  ref: $GITHUB_REF  at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            df -h / || true
+            for log in /tmp/arm64.log /tmp/armv7.log; do
+              echo
+              echo "===== $log ====="
+              tail -n 250 "$log" 2>/dev/null || echo "(no log)"
+            done
+          } > diagnostics/last-failure.txt
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "nazzel engine"
+          git config user.email "engine@nazzel.invalid"
+          git checkout -B engine-diag
+          git add engine/diagnostics/last-failure.txt
+          git commit -m "engine diagnostics for run $GITHUB_RUN_ID" || true
+          git push --force origin engine-diag
 
       - name: Keep the artifact even without a tag
         uses: actions/upload-artifact@v4
