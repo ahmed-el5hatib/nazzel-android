@@ -134,7 +134,10 @@ public final class Updater {
      */
     public static File download(Context context, Info info, Progress progress) throws Exception {
         if (busy(context)) throw new IOException("busy");
-        File dir = new File(context.getCacheDir(), "updates");
+        // Files, not cache: a 113 MB download sitting in the cache is exactly what the
+        // system clears when it wants room, and an installer handed a half-deleted file
+        // says the file is invalid.
+        File dir = new File(context.getFilesDir(), "updates");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
         clearOld(dir, info.version);
 
@@ -172,6 +175,14 @@ public final class Updater {
             connection.disconnect();
         }
 
+        if (total > 0 && target.length() != total) {
+            target.delete();
+            throw new IOException("size mismatch: got " + target.length() + " of " + total);
+        }
+        if (!looksLikeApk(target)) {
+            target.delete();
+            throw new IOException("not an apk");
+        }
         String actual = hex(digest.digest());
         if (!actual.equals(expected)) {
             target.delete();
@@ -220,6 +231,40 @@ public final class Updater {
      */
     public static void install(Activity activity, File apk) {
         if (apk == null || !apk.isFile()) return;
+        // What is in the file, not what the release page said it was: an older build
+        // handed to the installer is a wasted download and a confusing dialog.
+        android.content.pm.PackageInfo archived = null;
+        try {
+            archived = activity.getPackageManager().getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+        } catch (Throwable ignored) {
+            // An unreadable archive falls through to the zip check below.
+        }
+        if (archived != null) {
+            long installed = 0L;
+            try {
+                installed = activity.getPackageManager()
+                        .getPackageInfo(activity.getPackageName(), 0).getLongVersionCode();
+            } catch (Throwable ignored) {
+                // Unknown installed version: the archive check alone has to do.
+            }
+            if (archived.getLongVersionCode() <= installed) {
+                apk.delete();
+                Prefs.clearUpdateReady(activity);
+                android.widget.Toast.makeText(activity,
+                        activity.getString(R.string.update_already_newest),
+                        android.widget.Toast.LENGTH_LONG).show();
+                return;
+            }
+        }
+        // Last look before Android sees it: an APK is a zip, and a file that is not one
+        // is a download that went wrong, not something to hand to the installer.
+        if (!looksLikeApk(apk)) {
+            apk.delete();
+            Prefs.clearUpdateReady(activity);
+            android.widget.Toast.makeText(activity, activity.getString(R.string.update_file_bad),
+                    android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         if (!activity.getPackageManager().canRequestPackageInstalls()) {
             pendingApk = apk;
             try {
@@ -239,6 +284,17 @@ public final class Updater {
         intent.setDataAndType(uri, "application/vnd.android.package-archive");
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         activity.startActivity(intent);
+    }
+
+    /** An APK starts with the zip signature; anything else is not one. */
+    static boolean looksLikeApk(File file) {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            byte[] head = new byte[4];
+            if (in.read(head) != 4) return false;
+            return head[0] == 'P' && head[1] == 'K' && head[2] == 3 && head[3] == 4;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Called when the window comes back: finishes an install that was waiting on the permission. */
