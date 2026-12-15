@@ -16,18 +16,29 @@ ROOT="$(mktemp -d)"
 DEPS=(python libandroid-support libcrypt libffi openssl zlib libbz2 liblzma libsqlite
       libexpat ncurses ncurses-ui-libs readline gdbm zstd ca-certificates libandroid-posix-semaphore)
 
+missing=()
 for dep in "${DEPS[@]}"; do
-  deb="$(ls "${DEBS}" | grep -E "^${dep}_" | head -1 || true)"
+  deb="$(ls "${DEBS}" | grep -E "^${dep}[_-]" | head -1 || true)"
   if [ -z "${deb}" ]; then
-    echo "missing deb for ${dep} in ${DEBS}" >&2
-    exit 1
+    missing+=("${dep}")
+    continue
   fi
   dpkg-deb -xv "${DEBS}/${deb}" "${ROOT}" > /dev/null
 done
 
+if [ "${#missing[@]}" -gt 0 ]; then
+  echo "::error::missing debs: ${missing[*]}"
+  echo "missing debs: ${missing[*]}" >&2
+  echo "available in ${DEBS}:" >&2
+  ls -1 "${DEBS}" >&2
+  exit 1
+fi
+
 SITE="$(find "${ROOT}" -type d -name site-packages | head -1)"
 if [ -z "${SITE}" ]; then
+  echo "::error::no site-packages in the unpacked tree"
   echo "no site-packages in the unpacked tree" >&2
+  find "${ROOT}" -maxdepth 4 -type d -name 'python*' >&2
   exit 1
 fi
 

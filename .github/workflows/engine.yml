@@ -64,9 +64,19 @@ jobs:
 
       - name: Assemble the Python bundles
         run: |
+          set -o pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq dpkg-dev zip
-          ./scripts/build-bundle.sh aarch64 /tmp/debs/arm64 /tmp/libpython-arm64.zip
+          ls -1 /tmp/debs/arm64 | head -60
+          ./scripts/build-bundle.sh aarch64 /tmp/debs/arm64 /tmp/libpython-arm64.zip 2>&1 | tee /tmp/bundle.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # A step's own log is not readable without admin rights, but an ::error::
+            # annotation is, through the public check-runs API. This is how the reason
+            # gets out.
+            echo "::error::bundle failed: $(tail -c 2500 /tmp/bundle.log | tr '\n' '|' | tr -d '\r')"
+            exit "$status"
+          fi
 
       - name: Repack the AAR
         run: |
