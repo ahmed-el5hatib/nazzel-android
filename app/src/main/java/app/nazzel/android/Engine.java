@@ -24,15 +24,32 @@ public final class Engine {
     private static volatile boolean ready = false;
     private static volatile boolean bundledFfmpeg = false;
     private static volatile String error = null;
+    private static volatile long failedAt = 0L;
     private static volatile String version = null;
 
     private Engine() {}
 
     public static synchronized void ensureReady(Context context) throws YoutubeDLException {
         if (ready) return;
+        // A failure is not permanent: the folder may have been full, or the unpack may
+        // have been interrupted. Trying again after a pause is what a person would do,
+        // and it means one bad start does not poison every download in the process.
+        if (error != null && System.currentTimeMillis() - failedAt > 30_000L) {
+            error = null;
+        }
         if (error != null) throw new YoutubeDLException(error);
         Context app = context.getApplicationContext();
-        YoutubeDL.getInstance().init(app);
+        try {
+            YoutubeDL.getInstance().init(app);
+        } catch (YoutubeDLException e) {
+            error = e.getMessage() == null ? e.toString() : e.getMessage();
+            failedAt = System.currentTimeMillis();
+            throw e;
+        } catch (Throwable t) {
+            error = t.getMessage() == null ? t.toString() : t.getMessage();
+            failedAt = System.currentTimeMillis();
+            throw new YoutubeDLException(error);
+        }
 
         bundledFfmpeg = false;
         try {
