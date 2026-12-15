@@ -31,6 +31,16 @@ public final class Errors {
         String text = raw == null ? "" : raw;
         String lower = text.toLowerCase();
 
+        // A site that wants the app to look like a real browser cannot be helped by
+        // updating the engine: the impersonation backend is not in this build. Saying
+        // "update yt-dlp" here would send him to a fix that does not exist.
+        if (lower.contains("impersonat")) {
+            return new Message("الموقع ده عايز الطلب يبان كأنه جاي من متصفح حقيقي، والنسخة دي مش بتعمل كده. تحديث المحرك مش هيحل دي.", NONE);
+        }
+        if (lower.contains("facebook") && (lower.contains("unable to extract")
+                || lower.contains("failed to parse") || lower.contains("no video formats"))) {
+            return new Message("فيسبوك مش مدعوم في النسخة دي — بيطلب انتحال متصفح والنسخة دي مش بتعمله.", NONE);
+        }
         if (lower.contains("sign in to confirm") || lower.contains("not a bot")) {
             return new Message("يوتيوب طلب تأكيد إنك مش بوت. تحديث yt-dlp بيحل ده غالبًا.", UPDATE);
         }
