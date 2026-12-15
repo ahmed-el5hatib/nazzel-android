@@ -1322,12 +1322,14 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             return;
         }
         String[] options = {
+                getString(R.string.convert_1080),
+                getString(R.string.convert_720),
+                getString(R.string.convert_480),
                 getString(R.string.convert_mp3),
                 getString(R.string.convert_opus),
                 getString(R.string.convert_gif),
-                getString(R.string.convert_720),
         };
-        String[] formats = {"mp3", "opus", "gif", "720"};
+        String[] formats = {"1080", "720", "480", "mp3", "opus", "gif"};
         new android.app.AlertDialog.Builder(this)
                 .setTitle(getString(R.string.convert_title))
                 .setItems(options, (dialog, which) -> {

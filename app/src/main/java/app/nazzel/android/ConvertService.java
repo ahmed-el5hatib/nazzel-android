@@ -78,6 +78,10 @@ public class ConvertService extends Service {
         if (dot > 0) stem = stem.substring(0, dot);
         String extension = "mp3".equals(format) ? ".mp3" : "opus".equals(format) ? ".opus"
                 : "gif".equals(format) ? ".gif" : ".mp4";
+        if ("480".equals(format) || "720".equals(format) || "1080".equals(format)) {
+            // The height in the name, so two compressions of one file do not collide.
+            format = format + "p";
+        }
         File target = new File(work, stem + " (" + format + ")" + extension);
 
         java.util.List<String> command = new java.util.ArrayList<>();
@@ -103,13 +107,20 @@ public class ConvertService extends Service {
             command.add("10");
             command.add("-vf");
             command.add("fps=12,scale=480:-1:flags=lanczos");
-        } else {
+        } else if ("480".equals(format) || "720".equals(format) || "1080".equals(format)) {
+            // A smaller file at the height he picked, with a quality setting that keeps
+            // it watchable: CRF 23 for 1080, 24 for 720, 26 for 480, which is what makes
+            // the size drop without the picture falling apart.
+            String height = format;
+            String crf = "1080".equals(format) ? "23" : "720".equals(format) ? "24" : "26";
             command.add("-vf");
-            command.add("scale=-2:720");
+            command.add("scale=-2:" + height);
             command.add("-c:v");
             command.add("libx264");
             command.add("-crf");
-            command.add("23");
+            command.add(crf);
+            command.add("-preset");
+            command.add("medium");
             command.add("-c:a");
             command.add("aac");
             command.add("-b:a");

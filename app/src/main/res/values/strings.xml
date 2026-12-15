@@ -223,7 +223,9 @@
     <string name="convert_mp3">صوت MP3</string>
     <string name="convert_opus">صوت OPUS</string>
     <string name="convert_gif">صورة GIF (أول 10 ثواني)</string>
-    <string name="convert_720">فيديو 720p</string>
+    <string name="convert_720">فيديو 720p (أصغر)</string>
+    <string name="convert_1080">فيديو 1080p (أخف شوية)</string>
+    <string name="convert_480">فيديو 480p (أصغر كتير)</string>
     <string name="subtitle_label">الترجمة</string>
     <string name="transcript_label">نص مكتوب</string>
     <string-array name="subtitle_names">
