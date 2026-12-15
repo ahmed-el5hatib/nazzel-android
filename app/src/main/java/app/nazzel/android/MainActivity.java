@@ -1274,6 +1274,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             labels.add(getString(R.string.action_rename));
             labels.add(getString(R.string.action_delete));
         }
+        if (job.url != null && job.url.startsWith("http")) {
+            labels.add(getString(R.string.action_subs));
+        }
         labels.add(getString(R.string.action_forget));
         labels.add(getString(R.string.action_remove));
         new android.app.AlertDialog.Builder(this)
@@ -1298,6 +1301,8 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                         askRename(job);
                     } else if (choice.equals(getString(R.string.action_delete))) {
                         askDelete(job);
+                    } else if (choice.equals(getString(R.string.action_subs))) {
+                        askSubtitlesOnly(job);
                     } else if (choice.equals(getString(R.string.action_forget))) {
                         // The record goes, the file stays where it is.
                         store.remove(job.id);
@@ -1311,6 +1316,33 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                         lastHistorySize = -1;
                         renderHistory();
                     }
+                })
+                .show();
+    }
+
+    /** The words alone, as an .srt, without downloading the video again. */
+    private void askSubtitlesOnly(Job job) {
+        String[] options = {
+                getString(R.string.subs_ar_en),
+                getString(R.string.subs_ar),
+                getString(R.string.subs_en),
+        };
+        String[] langs = {"ar,en", "ar", "en"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.action_subs))
+                .setItems(options, (dialog, which) -> {
+                    Job subtitleJob = new Job("job-" + System.currentTimeMillis(), job.url);
+                    subtitleJob.title = job.title;
+                    subtitleJob.subsOnly = true;
+                    subtitleJob.subtitles = langs[which];
+                    subtitleJob.quality = "best";
+                    store.add(subtitleJob);
+                    Intent intent = new Intent(this, DownloadService.class);
+                    intent.setAction(DownloadService.ACTION_START);
+                    startForegroundService(intent);
+                    lastHistorySize = -1;
+                    renderHistory();
+                    toast(getString(R.string.subs_queued));
                 })
                 .show();
     }

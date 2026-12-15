@@ -225,6 +225,11 @@
     <string name="convert_gif">صورة GIF (أول 10 ثواني)</string>
     <string name="convert_720">فيديو 720p (أصغر)</string>
     <string name="convert_1080">فيديو 1080p (أخف شوية)</string>
+    <string name="action_subs">نزّل الترجمة لوحدها (srt)</string>
+    <string name="subs_ar_en">عربي وإنجليزي</string>
+    <string name="subs_ar">عربي</string>
+    <string name="subs_en">إنجليزي</string>
+    <string name="subs_queued">الترجمة اتحطت في الطابور</string>
     <string name="convert_480">فيديو 480p (أصغر كتير)</string>
     <string name="subtitle_label">الترجمة</string>
     <string name="transcript_label">نص مكتوب</string>

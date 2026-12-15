@@ -44,6 +44,8 @@ public final class Job {
     public String subtitles = "";
     /** Also keep the transcript as a readable text file, not only the subtitle track. */
     public boolean transcript = false;
+    /** Only the subtitle track, as an .srt beside nothing: no video is downloaded. */
+    public boolean subsOnly = false;
     /** A slice of the video, as yt-dlp's download-sections wants it: "00:01:00-00:02:30". */
     public String section = "";
     public String folder;

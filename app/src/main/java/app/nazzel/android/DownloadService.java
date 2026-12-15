@@ -484,6 +484,17 @@ public class DownloadService extends Service {
         // because on most videos they are the only Arabic there is.
         String subs = job.subtitles == null ? "" : job.subtitles.trim();
         if (job.transcript && subs.isEmpty()) subs = "ar";
+        if (job.subsOnly) {
+            // The words alone: no video, no audio, one .srt file, converted from
+            // whatever the site offers. Manual tracks first, auto ones after.
+            if (subs.isEmpty()) subs = "ar,en";
+            request.addOption("--skip-download");
+            request.addOption("--write-subs");
+            request.addOption("--write-auto-subs");
+            request.addOption("--sub-langs", subs);
+            request.addOption("--convert-subs", "srt");
+            return request;
+        }
         if (!subs.isEmpty()) {
             request.addOption("--sub-langs", subs);
             request.addOption("--write-subs");
