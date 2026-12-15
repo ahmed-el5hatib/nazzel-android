@@ -91,6 +91,46 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         enforceLock();
         renderEngine();
         renderHistory();
+        showLastCrash();
+    }
+
+    /**
+     * If the last run died, say so and put the trace where he can send it. Nothing is
+     * hidden: the same text the log would have.
+     */
+    private void showLastCrash() {
+        java.io.File file = new java.io.File(getFilesDir(), NazzelApp.CRASH_FILE);
+        if (!file.exists()) return;
+        String text;
+        try {
+            byte[] bytes = new byte[(int) Math.min(file.length(), 64 * 1024)];
+            try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+                int read = in.read(bytes);
+                text = read > 0 ? new String(bytes, 0, read, java.nio.charset.StandardCharsets.UTF_8) : "";
+            }
+        } catch (Exception e) {
+            file.delete();
+            return;
+        }
+        if (text.isEmpty()) {
+            file.delete();
+            return;
+        }
+        String shown = text.length() > 1400 ? text.substring(0, 1400) : text;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.crash_title))
+                .setMessage(shown)
+                .setPositiveButton(getString(R.string.crash_copy), (dialog, which) -> {
+                    android.content.ClipboardManager clipboard =
+                            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("nazzel crash", text));
+                    }
+                    toast(getString(R.string.crash_copied));
+                })
+                .setNeutralButton(getString(R.string.crash_clear), (dialog, which) -> file.delete())
+                .setNegativeButton(getString(R.string.cancel), null)
+                .show();
     }
 
     private String lastClipboard;
@@ -294,9 +334,13 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         // a wall, helps nobody. The other sites below still get the engine first,
         // because it does work on them, and fall back to the browser when it does not.
         if (browserFirst(url)) {
-            Intent capture = new Intent(this, CaptureActivity.class);
-            capture.putExtra("url", url);
-            startActivity(capture);
+            // The hidden capture is switched off until the crash he reported is
+            // explained: it started exactly when the app began closing on submit.
+            // The visible browser is the same page, one tap later, and it works.
+            Intent browser = new Intent(this, BrowserActivity.class);
+            browser.putExtra("url", url);
+            startActivity(browser);
+            toast(getString(R.string.facebook_in_browser));
             return;
         }
         // He often copies a handful of links at once; each becomes its own job, and
@@ -731,11 +775,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                     ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
             openParams.topMargin = dp(8);
             open.setOnClickListener(view -> {
-                // The hidden capture first: on these sites it usually ends with a
-                // download and no browser screen at all, and it falls back by itself.
-                Intent capture = new Intent(this, CaptureActivity.class);
-                capture.putExtra("url", job.url);
-                startActivity(capture);
+                Intent browser = new Intent(this, BrowserActivity.class);
+                browser.putExtra("url", job.url);
+                startActivity(browser);
             });
             row.addView(open, openParams);
         }
