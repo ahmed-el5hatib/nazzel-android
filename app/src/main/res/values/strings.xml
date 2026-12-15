@@ -91,6 +91,11 @@
     <string name="nav_browser">المتصفح</string>
     <string name="nav_watch">المتابعة</string>
     <string name="nav_device">فيديوهات وصوت الفون</string>
+    <string name="nav_folders">مجلدات المكتبة</string>
+    <string name="folders_title">مجلدات المكتبة</string>
+    <string name="folders_empty">لسه مفيش ملفات نزلت.</string>
+    <string name="folders_plain">تنزيلات عادية</string>
+    <string name="folders_row_meta">%1$d ملف · %2$s</string>
     <string name="device_title">فيديوهات وصوت الفون</string>
     <string name="device_reading">بقرا مكتبة الفون…</string>
     <string name="device_count">%1$d ملف</string>
@@ -112,6 +117,7 @@
     <string name="update_check_failed">مش قادر أسأل: %1$s</string>
     <string name="device_sort">ترتيب: %1$s</string>
     <string name="device_tab_all">الكل</string>
+    <string name="device_search_hint">دوّر بالاسم، أو بالمدة: ‎&gt;10 دقايق، ‎&lt;5، أو 10-20</string>
     <string name="device_tab_video">فيديو</string>
     <string name="device_tab_audio">صوت</string>
     <string name="device_sort_newest">الأحدث</string>

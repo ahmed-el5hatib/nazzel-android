@@ -42,6 +42,8 @@ public class DeviceMediaActivity extends Activity {
     private String sort = "newest";
     private String tab = "all";
     private TextView tabAll, tabVideo, tabAudio;
+    private android.widget.EditText search;
+    private String query = "";
     private final java.util.Map<String, android.graphics.Bitmap> thumbs =
             new java.util.LinkedHashMap<String, android.graphics.Bitmap>(60, 0.75f, true) {
                 @Override
@@ -96,6 +98,33 @@ public class DeviceMediaActivity extends Activity {
         status.setTextColor(getColor(R.color.muted));
         status.setPadding(0, dp(6), 0, dp(4));
         root.addView(status);
+
+        search = new android.widget.EditText(this);
+        search.setHint(getString(R.string.device_search_hint));
+        search.setTextSize(13f);
+        search.setSingleLine(true);
+        search.setTextColor(getColor(R.color.text));
+        search.setHintTextColor(getColor(R.color.muted));
+        search.setBackgroundResource(R.drawable.bg_card);
+        int searchPad = dp(10);
+        search.setPadding(searchPad, searchPad, searchPad, searchPad);
+        LinearLayout.LayoutParams searchParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        searchParams.topMargin = dp(8);
+        root.addView(search, searchParams);
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                query = s == null ? "" : s.toString().trim();
+                render();
+            }
+        });
 
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
@@ -189,6 +218,37 @@ public class DeviceMediaActivity extends Activity {
         }
     }
 
+    /**
+     * The search box understands two things: a name, and a length in minutes.
+     * ">10" is longer than ten minutes, "<5" shorter, "10-20" between, and a bare
+     * number means at least that many. Anything else is matched against the name.
+     */
+    private boolean matches(Item item) {
+        if (query.isEmpty()) return true;
+        String text = query.trim();
+        java.util.regex.Matcher range = java.util.regex.Pattern
+                .compile("^(\\d+)\\s*-\\s*(\\d+)$").matcher(text);
+        java.util.regex.Matcher more = java.util.regex.Pattern
+                .compile("^>\\s*(\\d+)$").matcher(text);
+        java.util.regex.Matcher less = java.util.regex.Pattern
+                .compile("^<\\s*(\\d+)$").matcher(text);
+        long minutes = item.seconds / 60L;
+        if (range.matches()) {
+            long from = Long.parseLong(range.group(1));
+            long to = Long.parseLong(range.group(2));
+            return minutes >= from && minutes <= to;
+        }
+        if (more.matches()) return minutes > Long.parseLong(more.group(1));
+        if (less.matches()) return minutes < Long.parseLong(less.group(1));
+        if (text.matches("^\\d+$")) return minutes >= Long.parseLong(text);
+        String haystack = (cleanTitle(item.name) + " " + item.name + " " + item.where)
+                .toLowerCase(Locale.US);
+        for (String word : text.toLowerCase(Locale.US).split("\\s+")) {
+            if (!haystack.contains(word)) return false;
+        }
+        return true;
+    }
+
     /** Newest, by name, by size, by length - the four ways anyone looks for a file. */
     private void cycleSort() {
         switch (sort) {
@@ -215,6 +275,7 @@ public class DeviceMediaActivity extends Activity {
         for (Item item : items) {
             if ("video".equals(tab) && !item.video) continue;
             if ("audio".equals(tab) && item.video) continue;
+            if (!matches(item)) continue;
             sorted.add(item);
         }
         status.setText(getString(R.string.device_count, sorted.size()));

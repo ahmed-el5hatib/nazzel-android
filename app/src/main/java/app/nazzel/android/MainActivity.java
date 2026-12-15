@@ -305,6 +305,10 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                     })
                     .show();
         });
+        findViewById(R.id.navFolders).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            startActivity(new Intent(this, FoldersActivity.class));
+        });
         findViewById(R.id.navDevice).setOnClickListener(view -> {
             drawer.closeDrawers();
             startActivity(new Intent(this, DeviceMediaActivity.class));
