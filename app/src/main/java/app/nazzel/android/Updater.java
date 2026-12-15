@@ -267,16 +267,20 @@ public final class Updater {
             return;
         }
         if (!activity.getPackageManager().canRequestPackageInstalls()) {
+            // The switch Android requires before any app may install anything. Ask for it
+            // in words first, then open exactly that switch, and remember the file so the
+            // install finishes when he comes back even if this process was killed while he
+            // was away in Settings.
             pendingApk = apk;
-            try {
-                Intent settingsIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + activity.getPackageName()));
-                settingsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                activity.startActivity(settingsIntent);
-            } catch (Exception e) {
-                android.widget.Toast.makeText(activity, activity.getString(R.string.update_need_sources),
-                        android.widget.Toast.LENGTH_LONG).show();
-            }
+            Prefs.setPendingApk(activity, apk.getAbsolutePath());
+            State.log("محتاج إذن تركيب التطبيقات — بنفتح شاشته.");
+            new android.app.AlertDialog.Builder(activity)
+                    .setTitle(activity.getString(R.string.update_need_sources_title))
+                    .setMessage(activity.getString(R.string.update_need_sources))
+                    .setNegativeButton(activity.getString(R.string.cancel), null)
+                    .setPositiveButton(activity.getString(R.string.update_need_sources_open),
+                            (dialog, which) -> openUnknownSourcesSetting(activity))
+                    .show();
             return;
         }
         // The session API, not ACTION_VIEW on a provider URI: the installer reads the
@@ -333,12 +337,49 @@ public final class Updater {
         }
     }
 
-    /** Called when the window comes back: finishes an install that was waiting on the permission. */
+    /** The system screen for "install unknown apps", for this package only. */
+    private static void openUnknownSourcesSetting(Activity activity) {
+        try {
+            Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + activity.getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
+        } catch (Exception e) {
+            // Some phones hide that screen; the app's own details page has the switch too.
+            try {
+                Intent details = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + activity.getPackageName()));
+                details.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(details);
+            } catch (Exception ignored) {
+                android.widget.Toast.makeText(activity,
+                        activity.getString(R.string.update_need_sources),
+                        android.widget.Toast.LENGTH_LONG).show();
+            }
+        }
+    }
+
+    /**
+     * Called when the window comes back: finishes an install that was waiting on the
+     * permission. The file is remembered on disk, not in a field, because going to
+     * Settings can outlive this process.
+     */
     public static boolean resumePending(Activity activity) {
         File apk = pendingApk;
-        if (apk == null) return false;
+        if (apk == null) {
+            String path = Prefs.pendingApk(activity);
+            if (path == null || path.isEmpty()) return false;
+            File remembered = new File(path);
+            apk = remembered.isFile() ? remembered : null;
+            if (apk == null) {
+                Prefs.clearPendingApk(activity);
+                return false;
+            }
+        }
         if (!activity.getPackageManager().canRequestPackageInstalls()) return false;
         pendingApk = null;
+        Prefs.clearPendingApk(activity);
+        State.log("الإذن اتفتح — بنكمّل التثبيت.");
         install(activity, apk);
         return true;
     }

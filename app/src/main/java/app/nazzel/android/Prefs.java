@@ -18,6 +18,7 @@ public final class Prefs {
     private static final String ENGINE_STAMP = "engineStamp";
     private static final String UPDATE_NOTIFIED = "updateNotified";
     private static final String CHARGING_ONLY = "chargingOnly";
+    private static final String PENDING_APK = "pendingApk";
     private static final String SUBTITLE_LANGS = "subtitleLangs";
     private static final String LOCK = "lock";
     private static final String TRANSCRIPT = "transcript";
@@ -137,6 +138,19 @@ public final class Prefs {
 
     public static void setUpdateNotified(Context context, String value) {
         prefs(context).edit().putString(UPDATE_NOTIFIED, value).apply();
+    }
+
+    /** The verified update waiting for the install permission, so it survives a restart. */
+    public static String pendingApk(Context context) {
+        return prefs(context).getString(PENDING_APK, "");
+    }
+
+    public static void setPendingApk(Context context, String path) {
+        prefs(context).edit().putString(PENDING_APK, path).apply();
+    }
+
+    public static void clearPendingApk(Context context) {
+        prefs(context).edit().remove(PENDING_APK).apply();
     }
 
     public static long engineUpdatedAt(Context context) {

@@ -196,6 +196,8 @@
     <string name="update_bad_hash">الملف ناقص أو اتغيّر — اتمسح. جرّب تاني.</string>
     <string name="update_busy">استنى التحميل اللي شغال يخلص الأول</string>
     <string name="update_allow">اسمح لـ نزّل إنه يثبّت تطبيقات، وارجع هنا</string>
+    <string name="update_need_sources_title">أندرويد محتاج إذن</string>
+    <string name="update_need_sources_open">افتح الإعداد</string>
     <string name="update_need_sources">لازم تسمح لـ نزّل إنه يثبّت تطبيقات من الإعدادات</string>
     <string name="update_failed">مش عارف أوصل للتحديث: %1$s</string>
     <string name="update_banner">نسخة جديدة %1$s جاهزة — دوس هنا</string>
