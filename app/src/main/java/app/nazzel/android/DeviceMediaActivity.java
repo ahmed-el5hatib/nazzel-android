@@ -37,6 +37,9 @@ public class DeviceMediaActivity extends Activity {
 
     private LinearLayout list;
     private TextView status;
+    private TextView sortButton;
+    private final List<Item> items = new ArrayList<>();
+    private String sort = "newest";
 
     private static final class Item {
         final Uri uri;
@@ -80,8 +83,16 @@ public class DeviceMediaActivity extends Activity {
         status = new TextView(this);
         status.setTextSize(12.5f);
         status.setTextColor(getColor(R.color.muted));
-        status.setPadding(0, dp(6), 0, dp(10));
+        status.setPadding(0, dp(6), 0, dp(4));
         root.addView(status);
+
+        sortButton = new TextView(this);
+        sortButton.setTextSize(12.5f);
+        sortButton.setTextColor(getColor(R.color.accent));
+        sortButton.setPadding(0, dp(4), 0, dp(10));
+        sortButton.setOnClickListener(view -> cycleSort());
+        root.addView(sortButton);
+        showSort();
 
         ScrollView scroll = new ScrollView(this);
         list = new LinearLayout(this);
@@ -121,21 +132,55 @@ public class DeviceMediaActivity extends Activity {
     private void load() {
         status.setText(getString(R.string.device_reading));
         new Thread(() -> {
-            List<Item> items = new ArrayList<>();
-            items.addAll(read(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true));
-            items.addAll(read(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, false));
+            List<Item> found = new ArrayList<>();
+            found.addAll(read(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true));
+            found.addAll(read(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, false));
             runOnUiThread(() -> {
-                list.removeAllViews();
-                status.setText(getString(R.string.device_count, items.size()));
-                if (items.isEmpty()) {
-                    status.setText(getString(R.string.device_empty));
-                    return;
-                }
-                List<String> uris = new ArrayList<>();
-                for (Item item : items) uris.add(item.uri.toString());
-                for (Item item : items) list.addView(row(item, uris));
+                items.clear();
+                items.addAll(found);
+                render();
             });
         }, "nazzel-device-media").start();
+    }
+
+    /** Newest, by name, by size, by length - the four ways anyone looks for a file. */
+    private void cycleSort() {
+        switch (sort) {
+            case "newest": sort = "name"; break;
+            case "name": sort = "size"; break;
+            case "size": sort = "length"; break;
+            default: sort = "newest"; break;
+        }
+        showSort();
+        render();
+    }
+
+    private void showSort() {
+        String label = "newest".equals(sort) ? getString(R.string.device_sort_newest)
+                : "name".equals(sort) ? getString(R.string.device_sort_name)
+                : "size".equals(sort) ? getString(R.string.device_sort_size)
+                : getString(R.string.device_sort_length);
+        sortButton.setText(getString(R.string.device_sort, label));
+    }
+
+    private void render() {
+        list.removeAllViews();
+        status.setText(getString(R.string.device_count, items.size()));
+        if (items.isEmpty()) {
+            status.setText(getString(R.string.device_empty));
+            return;
+        }
+        List<Item> sorted = new ArrayList<>(items);
+        if ("name".equals(sort)) {
+            sorted.sort((a, b) -> a.name.compareToIgnoreCase(b.name));
+        } else if ("size".equals(sort)) {
+            sorted.sort((a, b) -> Long.compare(b.size, a.size));
+        } else if ("length".equals(sort)) {
+            sorted.sort((a, b) -> Long.compare(b.seconds, a.seconds));
+        }
+        List<String> uris = new ArrayList<>();
+        for (Item item : sorted) uris.add(item.uri.toString());
+        for (Item item : sorted) list.addView(row(item, uris));
     }
 
     private List<Item> read(Uri collection, boolean video) {

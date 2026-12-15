@@ -155,8 +155,10 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
      */
     private void checkForUpdate(boolean force) {
         long last = Prefs.updateCheckedAt(this);
-        long sixHours = 6L * 60L * 60L * 1000L;
-        if (!force && System.currentTimeMillis() - last < sixHours) {
+        // Half an hour, not six hours: a release he was told about an hour ago is not a
+        // reason to keep telling him he is up to date.
+        long halfHour = 30L * 60L * 1000L;
+        if (!force && System.currentTimeMillis() - last < halfHour) {
             Updater.Info known = latestRelease;
             if (known != null && known.newer) showUpdateBanner(known);
             return;
@@ -166,7 +168,16 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             Prefs.setUpdateCheckedAt(this, System.currentTimeMillis());
             runOnUiThread(() -> {
                 latestRelease = info;
-                if (info.error == null && info.newer) showUpdateBanner(info);
+                if (info.error != null) {
+                    if (force) toast(getString(R.string.update_check_failed, info.error));
+                    return;
+                }
+                if (info.newer) {
+                    showUpdateBanner(info);
+                } else if (force) {
+                    toast(getString(R.string.update_check_current, info.current,
+                            info.version, info.source));
+                }
             });
         }, "nazzel-update-check").start();
     }
@@ -270,6 +281,11 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         findViewById(R.id.navBackup).setOnClickListener(view -> {
             drawer.closeDrawers();
             askBackup();
+        });
+        findViewById(R.id.navCheckUpdate).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            toast(getString(R.string.update_checking));
+            checkForUpdate(true);
         });
         findViewById(R.id.navClearHistory).setOnClickListener(view -> {
             drawer.closeDrawers();

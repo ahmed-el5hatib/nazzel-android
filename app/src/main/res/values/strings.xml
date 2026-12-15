@@ -96,6 +96,16 @@
     <string name="device_no_permission">من غير الإذن ده مش أقدر أشوف ملفات الفون. تقدر تديه من إعدادات التطبيق.</string>
     <string name="device_row_meta">%1$s · %2$s · %3$s</string>
     <string name="history_clear">امسح السجل كله</string>
+    <string name="notif_play">شغّل</string>
+    <string name="update_check">تحقق من التحديث</string>
+    <string name="update_checking">بسأل عن آخر نسخة…</string>
+    <string name="update_check_current">إنت على %1$s، وآخر نسخة %2$s — اتقرت من %3$s</string>
+    <string name="update_check_failed">مش قادر أسأل: %1$s</string>
+    <string name="device_sort">ترتيب: %1$s</string>
+    <string name="device_sort_newest">الأحدث</string>
+    <string name="device_sort_name">الاسم</string>
+    <string name="device_sort_size">الحجم</string>
+    <string name="device_sort_length">المدة</string>
     <string name="history_clear_title">امسح سجل التنزيلات؟</string>
     <string name="history_clear_body">هيتشال السجل بس: الصفوف اللي خلصت واللي فشلت. الملفات اللي على الفون مش هتتمسح، والتنزيلات الشغالة مش هتتأثر. تقدر تلاقي الملفات من «فيديوهات وصوت الفون» أو من مجلد التنزيلات.</string>
     <string name="history_cleared">اتمسح السجل — الملفات زي ما هي</string>
@@ -155,7 +165,7 @@
     <string name="lock_disabled">القفل اتشال</string>
     <string name="lock_unchanged">مفيش تغيير</string>
     <string name="update_title">تحديث التطبيق</string>
-    <string name="update_checking">بفحص لو فيه نسخة جديدة…</string>
+    
     <string name="update_current">عندك</string>
     <string name="update_latest">المنشور</string>
     <string name="update_now">نزّل التحديث</string>

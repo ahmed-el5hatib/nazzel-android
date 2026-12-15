@@ -355,7 +355,8 @@ public class DownloadService extends Service {
             State.status = State.DONE;
             State.message = getString(R.string.status_done);
             finishNotification(getString(R.string.notif_done),
-                    getString(R.string.notif_done_text, job.fileName == null ? "" : job.fileName));
+                    getString(R.string.notif_done_text, job.fileName == null ? "" : job.fileName),
+                    job.fileUri, job.fileName == null ? job.title : job.fileName);
 
         } catch (Throwable t) {
             if (paused) {
@@ -377,7 +378,7 @@ public class DownloadService extends Service {
                 State.error = job.error;
                 State.message = job.error;
                 State.log(job.error);
-                finishNotification(getString(R.string.notif_failed), job.error);
+                finishNotification(getString(R.string.notif_failed), job.error, null, null);
             }
         } finally {
             currentId = null;
@@ -760,15 +761,37 @@ public class DownloadService extends Service {
         return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, icon), title, pending).build();
     }
 
-    private void finishNotification(String title, String text) {
-        Notification notification = new Notification.Builder(this, NazzelApp.CHANNEL_ID)
+    /**
+     * The end of a job. When there is a file to play, the notification plays it: tapping
+     * it opens the player on that file, and there is a play button for the same thing.
+     * A failure keeps the old behaviour and points at the Downloads app.
+     */
+    private void finishNotification(String title, String text, String playUri, String playTitle) {
+        Notification.Builder builder = new Notification.Builder(this, NazzelApp.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setContentTitle(getString(R.string.app_name) + " — " + title)
                 .setContentText(text)
-                .setAutoCancel(true)
-                .setContentIntent(openDownloads())
-                .build();
-        if (notifications != null) notifications.notify(RESULT_NOTIFICATION, notification);
+                .setAutoCancel(true);
+        if (playUri != null && !playUri.isEmpty()) {
+            builder.setContentIntent(playIntent(playUri, playTitle));
+            builder.addAction(new Notification.Action.Builder(
+                    android.graphics.drawable.Icon.createWithResource(
+                            this, android.R.drawable.ic_media_play),
+                    getString(R.string.notif_play),
+                    playIntent(playUri, playTitle)).build());
+        } else {
+            builder.setContentIntent(openDownloads());
+        }
+        if (notifications != null) notifications.notify(RESULT_NOTIFICATION, builder.build());
+    }
+
+    private PendingIntent playIntent(String uri, String title) {
+        Intent intent = new Intent(this, PlayerActivity.class);
+        intent.putExtra(PlayerActivity.EXTRA_URI, uri);
+        intent.putExtra(PlayerActivity.EXTRA_TITLE, title);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(this, (uri + title).hashCode() & 0xffff,
+                intent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     private PendingIntent openApp() {

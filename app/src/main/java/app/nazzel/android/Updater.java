@@ -87,7 +87,7 @@ public final class Updater {
         info.current = currentVersion(context);
         String apiError = null;
         try {
-            JSONObject release = new JSONObject(getText(API));
+            JSONObject release = new JSONObject(getText(API + "?cb=" + System.currentTimeMillis()));
             info.tag = release.optString("tag_name", "");
             info.version = strip(info.tag);
             info.notes = shorten(release.optString("body", ""), 600);
@@ -105,6 +105,7 @@ public final class Updater {
                 }
             }
             if (info.version.isEmpty()) throw new IOException("no tag in the release");
+            info.source = "api";
         } catch (Exception e) {
             apiError = e.getMessage() == null ? e.toString() : e.getMessage();
             // The API is rate limited without a token; the tag is also visible as the
@@ -300,6 +301,10 @@ public final class Updater {
         connection.setInstanceFollowRedirects(true);
         connection.setRequestProperty("User-Agent", "nazzel-android");
         connection.setRequestProperty("Accept", "application/vnd.github+json");
+        // GitHub answers these from a CDN that can be minutes behind a release, and a
+        // stale "latest" is what tells him he is up to date when he is not.
+        connection.setRequestProperty("Cache-Control", "no-cache, no-store");
+        connection.setRequestProperty("Pragma", "no-cache");
         int code = connection.getResponseCode();
         if (code < 200 || code >= 300) {
             connection.disconnect();
@@ -323,7 +328,8 @@ public final class Updater {
 
     /** Where /releases/latest points, which is the tag, without spending an API call. */
     private static String latestTag() throws IOException {
-        HttpURLConnection connection = (HttpURLConnection) new URL(LATEST_PAGE).openConnection();
+        HttpURLConnection connection = (HttpURLConnection) new URL(
+                LATEST_PAGE + "?cb=" + System.currentTimeMillis()).openConnection();
         connection.setConnectTimeout(CONNECT_TIMEOUT);
         connection.setReadTimeout(READ_TIMEOUT);
         connection.setInstanceFollowRedirects(false);
