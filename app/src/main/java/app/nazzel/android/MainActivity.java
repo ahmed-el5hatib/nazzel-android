@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
     private TextView clipboardChip;
     private TextView updateBanner;
     private TextView storageLine;
+    private EditText searchField;
+    private String searchQuery = "";
     /** The newest release this app has seen, so the banner and the dialog agree. */
     private Updater.Info latestRelease;
     private JobStore store;
@@ -80,6 +82,7 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
         bind();
         askForNotifications();
+        handleShare(getIntent());
         renderEngine();
         renderHistory();
     }
@@ -173,6 +176,16 @@ public class MainActivity extends Activity {
         qualitySpinner = findViewById(R.id.quality);
         clipboardChip = findViewById(R.id.clipboardChip);
         updateBanner = findViewById(R.id.updateBanner);
+        searchField = findViewById(R.id.searchField);
+        searchField.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(android.text.Editable text) {
+                searchQuery = text.toString().trim().toLowerCase(Locale.US);
+                lastHistorySize = -1;
+                renderHistory();
+            }
+        });
         storageLine = findViewById(R.id.storageLine);
         storageLine.setOnClickListener(view -> askToClearTemp());
         qualitySpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.quality_names)));
@@ -415,7 +428,13 @@ public class MainActivity extends Activity {
     private void renderHistory() {
         List<Job> jobs = new ArrayList<>();
         for (Job job : store.all()) {
-            if (!libraryOnly || Job.DONE.equals(job.status)) jobs.add(job);
+            if (libraryOnly && !Job.DONE.equals(job.status)) continue;
+            if (!searchQuery.isEmpty()) {
+                String name = (job.fileName == null ? "" : job.fileName).toLowerCase(Locale.US);
+                String title = (job.title == null ? "" : job.title).toLowerCase(Locale.US);
+                if (!name.contains(searchQuery) && !title.contains(searchQuery)) continue;
+            }
+            jobs.add(job);
         }
         if (jobs.size() == lastHistorySize) return;
         lastHistorySize = jobs.size();
@@ -455,6 +474,10 @@ public class MainActivity extends Activity {
             row.setOnClickListener(view -> openSaved(job.fileUri,
                     job.fileName == null || job.fileName.isEmpty() ? job.title : job.fileName));
         }
+        row.setOnLongClickListener(view -> {
+            showRowActions(job);
+            return true;
+        });
         if (Job.ERROR.equals(job.status) && job.errorAction != null
                 && !Errors.NONE.equals(job.errorAction)) {
             Button fix = new Button(this);
@@ -592,6 +615,124 @@ public class MainActivity extends Activity {
         long total = 0L;
         for (java.io.File child : children) total += sizeOf(child);
         return total;
+    }
+
+    /**
+     * A link shared into Nazzel from another app lands in the field and waits.
+     * Sharing is an intention to download, not the download itself, so nothing
+     * starts until he presses the button.
+     */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShare(intent);
+    }
+
+    private void handleShare(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        CharSequence shared = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+        if (shared == null) return;
+        for (String token : shared.toString().split("\\s+")) {
+            String clean = token.trim();
+            if (clean.startsWith("http://") || clean.startsWith("https://")) {
+                urlField.setText(clean);
+                toast(getString(R.string.share_waiting));
+                return;
+            }
+        }
+    }
+
+    /** Long press on a row: the three things worth doing with a finished file. */
+    private void showRowActions(Job job) {
+        List<String> labels = new ArrayList<>();
+        labels.add(getString(R.string.action_open));
+        if (Job.DONE.equals(job.status)) {
+            labels.add(getString(R.string.action_rename));
+            labels.add(getString(R.string.action_delete));
+        }
+        labels.add(getString(R.string.action_remove));
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(job.fileName == null || job.fileName.isEmpty() ? job.title : job.fileName)
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    String choice = labels.get(which);
+                    if (choice.equals(getString(R.string.action_open))) {
+                        if (Job.DONE.equals(job.status) && job.fileUri != null) {
+                            openSaved(job.fileUri, job.fileName == null ? job.title : job.fileName);
+                        }
+                    } else if (choice.equals(getString(R.string.action_rename))) {
+                        askRename(job);
+                    } else if (choice.equals(getString(R.string.action_delete))) {
+                        askDelete(job);
+                    } else {
+                        store.remove(job.id);
+                        lastHistorySize = -1;
+                        renderHistory();
+                    }
+                })
+                .show();
+    }
+
+    private void askRename(Job job) {
+        EditText input = new EditText(this);
+        input.setText(job.fileName == null ? job.title : job.fileName);
+        input.setTextSize(14f);
+        input.setSingleLine(true);
+        int pad = dp(18);
+        input.setPadding(pad, pad, pad, pad);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.rename_title))
+                .setView(input)
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.save), (dialog, which) -> renameFile(job, input.getText().toString().trim()))
+                .show();
+    }
+
+    /**
+     * Renaming goes through MediaStore, which owns the published file; the job row
+     * is updated only after the store accepted the new name.
+     */
+    private void renameFile(Job job, String typed) {
+        if (typed.isEmpty() || job.fileUri == null) return;
+        String current = job.fileName == null ? "" : job.fileName;
+        String name = typed;
+        int dot = current.lastIndexOf('.');
+        if (dot > 0 && !name.contains(".")) name = name + current.substring(dot);
+        android.content.ContentValues values = new android.content.ContentValues();
+        values.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+        try {
+            int rows = getContentResolver().update(Uri.parse(job.fileUri), values, null, null);
+            if (rows <= 0) throw new IllegalStateException("MediaStore رفض الاسم");
+            job.fileName = name;
+            store.save();
+            lastHistorySize = -1;
+            renderHistory();
+            toast(getString(R.string.renamed));
+        } catch (Exception e) {
+            toast(getString(R.string.rename_failed, e.getMessage() == null ? e.toString() : e.getMessage()));
+        }
+    }
+
+    private void askDelete(Job job) {
+        String name = job.fileName == null || job.fileName.isEmpty() ? job.title : job.fileName;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.delete_title))
+                .setMessage(getString(R.string.delete_body, name))
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.delete_yes), (dialog, which) -> deleteFile(job))
+                .show();
+    }
+
+    private void deleteFile(Job job) {
+        try {
+            if (job.fileUri != null) getContentResolver().delete(Uri.parse(job.fileUri), null, null);
+            store.remove(job.id);
+            lastHistorySize = -1;
+            renderHistory();
+            toast(getString(R.string.deleted));
+        } catch (Exception e) {
+            toast(getString(R.string.delete_failed, e.getMessage() == null ? e.toString() : e.getMessage()));
+        }
     }
 
     private void askForNotifications() {

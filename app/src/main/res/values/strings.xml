@@ -102,4 +102,20 @@
     <string name="storage_clear_yes">نضّف</string>
     <string name="storage_cleared">اتنضّف — المؤقت بقى %1$s</string>
     <string name="multi_queued">%1$d روابط اتحطوا في الطابور</string>
+    <string name="search_hint">دوّر في اللي نزّلته</string>
+    <string name="row_actions">%1$s</string>
+    <string name="action_open">افتح</string>
+    <string name="action_rename">غيّر الاسم</string>
+    <string name="action_delete">احذف الملف</string>
+    <string name="action_remove">شيله من القائمة</string>
+    <string name="rename_title">الاسم الجديد</string>
+    <string name="save">حفظ</string>
+    <string name="renamed">اتغيّر الاسم</string>
+    <string name="rename_failed">مش عارف أغيّر الاسم: %1$s</string>
+    <string name="delete_title">حذف الملف</string>
+    <string name="delete_body">%1$s هيتشال من التنزيلات خالص.</string>
+    <string name="delete_yes">احذف</string>
+    <string name="deleted">الملف اتحذف</string>
+    <string name="delete_failed">مش عارف أحذف الملف: %1$s</string>
+    <string name="share_waiting">الرابط وصل من برّه — دوس تنزيل</string>
 </resources>

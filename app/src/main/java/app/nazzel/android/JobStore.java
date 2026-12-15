@@ -59,6 +59,14 @@ public final class JobStore {
         save();
     }
 
+    /** Drops a row: the job is gone from the queue and from disk. */
+    public synchronized void remove(String id) {
+        for (int i = jobs.size() - 1; i >= 0; i -= 1) {
+            if (jobs.get(i).id.equals(id)) jobs.remove(i);
+        }
+        save();
+    }
+
     public synchronized Job nextQueued() {
         for (int i = jobs.size() - 1; i >= 0; i -= 1) {
             Job job = jobs.get(i);
