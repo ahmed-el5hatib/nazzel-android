@@ -32,6 +32,9 @@ public final class Job {
     public long createdAt = System.currentTimeMillis();
     /** best, 1080, 720, 480 or audio. One choice for the whole job. */
     public String quality = "best";
+    /** A playlist downloads into a folder of its own, and can be packed into one archive. */
+    public boolean playlist = false;
+    public String folder;
 
     public Job(String id, String url) {
         this.id = id;
@@ -57,6 +60,8 @@ public final class Job {
         json.put("error", error == null ? "" : error);
         json.put("at", createdAt);
         json.put("quality", quality);
+        json.put("playlist", playlist);
+        json.put("folder", folder == null ? "" : folder);
         return json;
     }
 
@@ -72,6 +77,8 @@ public final class Job {
         job.error = json.optString("error", "");
         job.createdAt = json.optLong("at", System.currentTimeMillis());
         job.quality = json.optString("quality", "best");
+        job.playlist = json.optBoolean("playlist", false);
+        job.folder = json.optString("folder", "");
         return job;
     }
 }

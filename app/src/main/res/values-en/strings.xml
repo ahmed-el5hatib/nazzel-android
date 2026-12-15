@@ -58,4 +58,6 @@
         <item>480p</item>
         <item>Audio only (MP3)</item>
     </string-array>
+    <string name="playlist">Playlist</string>
+    <string name="playlist_archive">One archive (zip)</string>
 </resources>

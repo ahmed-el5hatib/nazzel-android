@@ -28,12 +28,18 @@ public final class MediaPublisher {
     private MediaPublisher() {}
 
     public static Uri publish(Context context, File source) throws Exception {
+        return publish(context, source, null);
+    }
+
+    /** A playlist publishes into its own folder under Download/Nazzel. */
+    public static Uri publish(Context context, File source, String folder) throws Exception {
         ContentResolver resolver = context.getContentResolver();
-        String name = uniqueName(resolver, source.getName());
+        String name = uniqueName(resolver, source.getName(), folder);
         ContentValues values = new ContentValues();
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
         values.put(MediaStore.MediaColumns.MIME_TYPE, mimeOf(name));
-        values.put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER);
+        values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                folder == null || folder.isEmpty() ? FOLDER : FOLDER + "/" + folder);
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
 
         Uri target = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
@@ -61,7 +67,7 @@ public final class MediaPublisher {
      * The desktop app never overwrites: report.pdf becomes report (1).pdf. The
      * same rule here, checked against what is already in the folder.
      */
-    private static String uniqueName(ContentResolver resolver, String rawName) {
+    private static String uniqueName(ContentResolver resolver, String rawName, String folder) {
         String name = rawName == null || rawName.trim().isEmpty() ? "download" : rawName.trim();
         String stem = name;
         String ext = "";
@@ -72,24 +78,45 @@ public final class MediaPublisher {
         }
         String candidate = name;
         int n = 1;
-        while (exists(resolver, candidate) && n < 1000) {
+        while (exists(resolver, candidate, folder) && n < 1000) {
             candidate = stem + " (" + n + ")" + ext;
             n += 1;
         }
         return candidate;
     }
 
-    private static boolean exists(ContentResolver resolver, String displayName) {
+    private static boolean exists(ContentResolver resolver, String displayName, String folder) {
         String[] projection = {MediaStore.MediaColumns._ID};
         String selection = MediaStore.MediaColumns.DISPLAY_NAME + "=? AND "
                 + MediaStore.MediaColumns.RELATIVE_PATH + "=?";
-        String[] args = {displayName, FOLDER + "/"};
+        String[] args = {displayName,
+                (folder == null || folder.isEmpty() ? FOLDER : FOLDER + "/" + folder) + "/"};
         try (Cursor cursor = resolver.query(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI, projection, selection, args, null)) {
             return cursor != null && cursor.getCount() > 0;
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /** Pack a playlist folder into one zip, the way the desktop app can. */
+    public static File zipFolder(File folder, File target) throws Exception {
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(
+                new java.io.BufferedOutputStream(new java.io.FileOutputStream(target)))) {
+            File[] files = folder.listFiles();
+            if (files == null) return target;
+            byte[] buffer = new byte[256 * 1024];
+            for (File file : files) {
+                if (!file.isFile()) continue;
+                zip.putNextEntry(new java.util.zip.ZipEntry(file.getName()));
+                try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+                    int read;
+                    while ((read = in.read(buffer)) > 0) zip.write(buffer, 0, read);
+                }
+                zip.closeEntry();
+            }
+        }
+        return target;
     }
 
     private static String mimeOf(String name) {

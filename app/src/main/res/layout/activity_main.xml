@@ -42,6 +42,34 @@
             android:textColor="@color/muted"
             android:textSize="12sp" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:orientation="horizontal">
+
+            <CheckBox
+                android:id="@+id/playlist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/accent"
+                android:fontFamily="@font/cairo"
+                android:text="@string/playlist"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/archive"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:buttonTint="@color/accent"
+                android:fontFamily="@font/cairo"
+                android:text="@string/playlist_archive"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/clipboardChip"
             android:layout_width="match_parent"

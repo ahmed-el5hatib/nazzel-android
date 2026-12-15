@@ -42,6 +42,8 @@ public class MainActivity extends Activity {
     private Button updateButton;
     private android.widget.CheckBox wifiCheck;
     private android.widget.Spinner qualitySpinner;
+    private android.widget.CheckBox playlistCheck;
+    private android.widget.CheckBox archiveCheck;
     private TextView clipboardChip;
     private JobStore store;
     private Button openButton;
@@ -128,6 +130,10 @@ public class MainActivity extends Activity {
         qualitySpinner = findViewById(R.id.quality);
         clipboardChip = findViewById(R.id.clipboardChip);
         qualitySpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.quality_names)));
+        playlistCheck = findViewById(R.id.playlist);
+        archiveCheck = findViewById(R.id.archive);
+        archiveCheck.setChecked(Prefs.playlistArchive(this));
+        archiveCheck.setOnCheckedChangeListener((button, checked) -> Prefs.setPlaylistArchive(this, checked));
         wifiCheck.setChecked(Prefs.wifiOnly(this));
         wifiCheck.setOnCheckedChangeListener((button, checked) -> Prefs.setWifiOnly(this, checked));
         clipboardChip.setOnClickListener(view -> {
@@ -164,6 +170,7 @@ public class MainActivity extends Activity {
         intent.setAction(DownloadService.ACTION_START);
         intent.putExtra(DownloadService.EXTRA_URL, url);
         intent.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
+        intent.putExtra(DownloadService.EXTRA_PLAYLIST, playlistCheck.isChecked());
         startForegroundService(intent);
         render();
     }

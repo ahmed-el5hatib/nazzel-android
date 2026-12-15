@@ -8,6 +8,7 @@ public final class Prefs {
 
     private static final String FILE = "nazzel-settings";
     private static final String WIFI_ONLY = "wifiOnly";
+    private static final String PLAYLIST_ARCHIVE = "playlistArchive";
     private static final String POSITION_PREFIX = "pos:";
 
     private Prefs() {}
@@ -23,6 +24,15 @@ public final class Prefs {
 
     public static void setWifiOnly(Context context, boolean value) {
         prefs(context).edit().putBoolean(WIFI_ONLY, value).apply();
+    }
+
+    /** A finished playlist becomes one zip named after it, the way the desktop switch does. */
+    public static boolean playlistArchive(Context context) {
+        return prefs(context).getBoolean(PLAYLIST_ARCHIVE, false);
+    }
+
+    public static void setPlaylistArchive(Context context, boolean value) {
+        prefs(context).edit().putBoolean(PLAYLIST_ARCHIVE, value).apply();
     }
 
     /** Where the player stopped in this file, in milliseconds. */

@@ -45,6 +45,7 @@ public class DownloadService extends Service {
     public static final String ACTION_CANCEL = "app.nazzel.android.action.CANCEL";
     public static final String EXTRA_URL = "app.nazzel.android.extra.URL";
     public static final String EXTRA_QUALITY = "app.nazzel.android.extra.QUALITY";
+    public static final String EXTRA_PLAYLIST = "app.nazzel.android.extra.PLAYLIST";
 
     private static final int PROGRESS_NOTIFICATION = 1001;
     private static final int RESULT_NOTIFICATION = 1002;
@@ -96,6 +97,7 @@ public class DownloadService extends Service {
             Job job = new Job("job-" + System.currentTimeMillis(), url.trim());
             String quality = intent.getStringExtra(EXTRA_QUALITY);
             job.quality = quality == null || quality.isEmpty() ? "best" : quality;
+            job.playlist = intent.getBooleanExtra(EXTRA_PLAYLIST, false);
             store.add(job);
             State.log("اتضاف للطابور: " + url.trim());
         }
@@ -249,8 +251,10 @@ public class DownloadService extends Service {
 
             String firstUri = null;
             long totalBytes = 0;
+            String folder = job.playlist ? playlistFolder(produced, work) : null;
+            job.folder = folder;
             for (File file : produced) {
-                Uri uri = MediaPublisher.publish(this, file);
+                Uri uri = MediaPublisher.publish(this, file, folder);
                 History.add(this, file.getName(), uri.toString(), file.length());
                 if (firstUri == null) {
                     firstUri = uri.toString();
@@ -258,6 +262,25 @@ public class DownloadService extends Service {
                 }
                 totalBytes += file.length();
                 if (!file.delete()) State.log("مش قادر أمسح الملف المؤقت: " + file.getName());
+            }
+
+            // One archive instead of a folder, when he asked for that.
+            if (job.playlist && Prefs.playlistArchive(this)) {
+                File source = folder == null ? work : new File(work, folder);
+                File zip = new File(work, (folder == null ? "playlist" : folder) + ".zip");
+                try {
+                    MediaPublisher.zipFolder(source, zip);
+                    Uri uri = MediaPublisher.publish(this, zip, null);
+                    History.add(this, zip.getName(), uri.toString(), zip.length());
+                    firstUri = firstUri == null ? uri.toString() : firstUri;
+                    totalBytes += zip.length();
+                    job.fileName = zip.getName();
+                    State.log("اتعمل أرشيف واحد: " + zip.getName());
+                    // Only now is the folder safe to remove: the archive exists and is published.
+                    deleteTree(source);
+                } catch (Exception e) {
+                    State.log("الأرشيف فشل — الملفات سايبينها زي ما هي: " + e.getMessage());
+                }
             }
 
             job.status = Job.DONE;
@@ -319,8 +342,12 @@ public class DownloadService extends Service {
      */
     private YoutubeDLRequest requestFor(String url, File work, boolean merge, Job job) {
         YoutubeDLRequest request = new YoutubeDLRequest(url);
-        request.addOption("-o", new File(work, "%(title)s.%(ext)s").getAbsolutePath());
-        request.addOption("--no-playlist");
+        // A playlist lands in a folder named after itself, the way the desktop app does it,
+        // so the files arrive as one thing instead of loose in the download folder.
+        request.addOption("-o", job.playlist
+                ? new File(work, "%(playlist_title)s/%(title)s.%(ext)s").getAbsolutePath()
+                : new File(work, "%(title)s.%(ext)s").getAbsolutePath());
+        if (!job.playlist) request.addOption("--no-playlist");
         request.addOption("--no-mtime");
         request.addOption("--newline");
         request.addOption("-c");
@@ -417,28 +444,63 @@ public class DownloadService extends Service {
         }
     }
 
+    /** The playlist's own folder, which yt-dlp names after the playlist. */
+    private String playlistFolder(List<File> produced, File work) {
+        for (File file : produced) {
+            File parent = file.getParentFile();
+            if (parent != null && !parent.equals(work)) return parent.getName();
+        }
+        return null;
+    }
+
+    private void deleteTree(File target) {
+        File[] children = target.listFiles();
+        if (children != null) for (File child : children) deleteTree(child);
+        //noinspection ResultOfMethodCallIgnored
+        target.delete();
+    }
+
     private Map<String, Long> snapshot(File dir) {
         Map<String, Long> before = new HashMap<>();
         File[] files = dir.listFiles();
         if (files == null) return before;
-        for (File file : files) before.put(file.getName(), file.length());
+        for (File file : files) {
+            if (file.isDirectory()) {
+                File[] inner = file.listFiles();
+                if (inner == null) continue;
+                for (File child : inner) {
+                    before.put(dir.toPath().relativize(child.toPath()).toString(), child.length());
+                }
+            } else {
+                before.put(file.getName(), file.length());
+            }
+        }
         return before;
     }
 
     private List<File> newFiles(File dir, Map<String, Long> before) {
         List<File> produced = new ArrayList<>();
+        collect(dir, dir, before, produced);
+        return produced;
+    }
+
+    /** Walks the working folder, so a playlist's subfolder counts as produced too. */
+    private void collect(File root, File dir, Map<String, Long> before, List<File> produced) {
         File[] files = dir.listFiles();
-        if (files == null) return produced;
+        if (files == null) return;
         for (File file : files) {
+            if (file.isDirectory()) {
+                collect(root, file, before, produced);
+                continue;
+            }
             String name = file.getName();
-            if (!file.isFile()) continue;
             if (name.endsWith(".part") || name.endsWith(".ytdl") || name.endsWith(".temp")) continue;
-            Long old = before.get(name);
+            String key = root.toPath().relativize(file.toPath()).toString();
+            Long old = before.get(key);
             if (old == null || old != file.length()) {
                 if (file.length() > 0) produced.add(file);
             }
         }
-        return produced;
     }
 
     static File workDir(Context context) {
