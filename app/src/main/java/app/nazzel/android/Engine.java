@@ -56,6 +56,36 @@ public final class Engine {
                 + (hasFfmpeg() ? " · ffmpeg جاهز" : " · ffmpeg مش موجود"));
     }
 
+    /**
+     * yt-dlp is the part of this app that sites break, and a person should not have
+     * to know that. Once a day, on its own and off the main thread, it refreshes
+     * the engine; a failure is a line in the log, never a dialog, because a failed
+     * silent update is not something he asked for. Never while a download runs.
+     */
+    public static void updateQuietly(Context context) {
+        long day = 24L * 60L * 60L * 1000L;
+        if (System.currentTimeMillis() - Prefs.engineUpdatedAt(context) < day) return;
+        if (Updater.busy(context)) return;
+        Context app = context.getApplicationContext();
+        new Thread(() -> {
+            String line;
+            try {
+                ensureReady(app);
+                YoutubeDL.UpdateStatus status =
+                        YoutubeDL.getInstance().updateYoutubeDL(app, YoutubeDL.UpdateChannel._STABLE);
+                version = YoutubeDL.getInstance().versionName(app);
+                line = (status == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE
+                        ? "yt-dlp محدّث بالفعل" : "yt-dlp اتحدّث لوحده")
+                        + " — الإصدار: " + (version == null ? "?" : version);
+            } catch (Throwable t) {
+                line = "تحديث yt-dlp التلقائي ما نجحش: "
+                        + (t.getMessage() == null ? t.toString() : t.getMessage());
+            }
+            Prefs.setEngineUpdatedAt(app, System.currentTimeMillis());
+            State.log(line);
+        }, "nazzel-engine-silent").start();
+    }
+
     public static boolean isReady() {
         return ready;
     }

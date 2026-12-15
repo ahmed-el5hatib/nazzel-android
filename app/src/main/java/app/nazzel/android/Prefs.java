@@ -14,6 +14,7 @@ public final class Prefs {
     private static final String UPDATE_READY_HASH = "updateReadyHash";
     private static final String UPDATE_READY_VERSION = "updateReadyVersion";
     private static final String UPDATE_CHECKED_AT = "updateCheckedAt";
+    private static final String ENGINE_UPDATED_AT = "engineUpdatedAt";
 
     private Prefs() {}
 
@@ -75,6 +76,15 @@ public final class Prefs {
 
     public static void setUpdateCheckedAt(Context context, long millis) {
         prefs(context).edit().putLong(UPDATE_CHECKED_AT, millis).apply();
+    }
+
+    /** When yt-dlp was last refreshed on its own, so it happens once a day, not on every open. */
+    public static long engineUpdatedAt(Context context) {
+        return prefs(context).getLong(ENGINE_UPDATED_AT, 0L);
+    }
+
+    public static void setEngineUpdatedAt(Context context, long millis) {
+        prefs(context).edit().putLong(ENGINE_UPDATED_AT, millis).apply();
     }
 
     /** Where the player stopped in this file, in milliseconds. */

@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private android.widget.CheckBox archiveCheck;
     private TextView clipboardChip;
     private TextView updateBanner;
+    private TextView storageLine;
     /** The newest release this app has seen, so the banner and the dialog agree. */
     private Updater.Info latestRelease;
     private JobStore store;
@@ -93,6 +94,8 @@ public class MainActivity extends Activity {
         // Coming back from the "install unknown apps" switch finishes a waiting install.
         Updater.resumePending(this);
         checkForUpdate(false);
+        Engine.updateQuietly(this);
+        renderStorage();
     }
 
     /**
@@ -170,6 +173,8 @@ public class MainActivity extends Activity {
         qualitySpinner = findViewById(R.id.quality);
         clipboardChip = findViewById(R.id.clipboardChip);
         updateBanner = findViewById(R.id.updateBanner);
+        storageLine = findViewById(R.id.storageLine);
+        storageLine.setOnClickListener(view -> askToClearTemp());
         qualitySpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.quality_names)));
         playlistCheck = findViewById(R.id.playlist);
         archiveCheck = findViewById(R.id.archive);
@@ -227,6 +232,26 @@ public class MainActivity extends Activity {
         }
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
             toast("الرابط لازم يبدأ بـ http أو https");
+            return;
+        }
+        // He often copies a handful of links at once; each becomes its own job, and
+        // the playlist chooser is skipped because it is about one list, not many links.
+        List<String> links = new ArrayList<>();
+        for (String token : url.split("\\s+")) {
+            String clean = token.trim();
+            if (clean.startsWith("http://") || clean.startsWith("https://")) links.add(clean);
+        }
+        if (links.size() > 1) {
+            for (String link : links) {
+                Intent each = new Intent(this, DownloadService.class);
+                each.setAction(DownloadService.ACTION_START);
+                each.putExtra(DownloadService.EXTRA_URL, link);
+                each.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
+                each.putExtra(DownloadService.EXTRA_PLAYLIST, false);
+                startForegroundService(each);
+            }
+            toast(getString(R.string.multi_queued, links.size()));
+            render();
             return;
         }
         // A playlist is a menu before it is a download: he sees what is in it and
@@ -503,6 +528,70 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             toast("مفيش حاجة تقدر تفتح الملف ده — افتحه من مجلد التنزيلات.");
         }
+    }
+
+    /**
+     * How much room is left, and how much this app is holding as temporary files.
+     * The number is measured, not estimated, and the tap clears only what is
+     * disposable: the queue, the library and his finished downloads are untouched.
+     */
+    private void renderStorage() {
+        new Thread(() -> {
+            String text;
+            try {
+                android.os.StatFs stat = new android.os.StatFs(getFilesDir().getAbsolutePath());
+                long free = stat.getAvailableBytes();
+                long total = stat.getTotalBytes();
+                long temp = sizeOf(getCacheDir()) + sizeOf(DownloadService.workDir(this));
+                text = getString(R.string.storage_line, humanBytes(free), humanBytes(total), humanBytes(temp));
+            } catch (Throwable t) {
+                text = getString(R.string.storage_checking);
+            }
+            String finalText = text;
+            runOnUiThread(() -> storageLine.setText(finalText));
+        }, "nazzel-storage").start();
+    }
+
+    private void askToClearTemp() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.storage_clear_title))
+                .setMessage(getString(R.string.storage_clear_body))
+                .setNegativeButton(getString(R.string.cancel), null)
+                .setPositiveButton(getString(R.string.storage_clear_yes), (dialog, which) -> clearTemp())
+                .show();
+    }
+
+    private void clearTemp() {
+        new Thread(() -> {
+            deleteInside(getCacheDir());
+            deleteInside(DownloadService.workDir(this));
+            Prefs.clearUpdateReady(this);
+            updateBanner.setVisibility(View.GONE);
+            long left = sizeOf(getCacheDir()) + sizeOf(DownloadService.workDir(this));
+            runOnUiThread(() -> {
+                toast(getString(R.string.storage_cleared, humanBytes(left)));
+                renderStorage();
+            });
+        }, "nazzel-clear-temp").start();
+    }
+
+    private static void deleteInside(java.io.File dir) {
+        java.io.File[] children = dir == null ? null : dir.listFiles();
+        if (children == null) return;
+        for (java.io.File child : children) {
+            if (child.isDirectory()) deleteInside(child);
+            child.delete();
+        }
+    }
+
+    private static long sizeOf(java.io.File file) {
+        if (file == null || !file.exists()) return 0L;
+        if (file.isFile()) return file.length();
+        java.io.File[] children = file.listFiles();
+        if (children == null) return 0L;
+        long total = 0L;
+        for (java.io.File child : children) total += sizeOf(child);
+        return total;
     }
 
     private void askForNotifications() {

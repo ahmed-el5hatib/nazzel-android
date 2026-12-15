@@ -95,4 +95,11 @@
     <string name="playlist_confirm_count">نزّل المختار (%1$d)</string>
     <string name="playlist_nothing">مفيش حاجة مختارة</string>
     <string name="playlist_capped">أول %1$d من %2$d</string>
+    <string name="storage_checking">بحسب المساحة…</string>
+    <string name="storage_line">فاضي %1$s من %2$s · المؤقت %3$s</string>
+    <string name="storage_clear_title">تنضيف المؤقت</string>
+    <string name="storage_clear_body">هيتشال المؤقت: صور القوائم، وملفات التحديث اللي اتنزّلت، وأي حاجة ناقصة من تنزيل قديم. التنزيلات نفسها مش هتتأثر.</string>
+    <string name="storage_clear_yes">نضّف</string>
+    <string name="storage_cleared">اتنضّف — المؤقت بقى %1$s</string>
+    <string name="multi_queued">%1$d روابط اتحطوا في الطابور</string>
 </resources>
