@@ -19,6 +19,8 @@ public class BootReceiver extends BroadcastReceiver {
                 || "android.intent.action.QUICKBOOT_POWERON".equals(action)) {
             Scheduler.armNext(context);
             Scheduler.armWatches(context);
+            // The version check's alarm does not survive a restart either.
+            UpdateCheckReceiver.arm(context);
         }
     }
 }
