@@ -71,6 +71,9 @@
     <string name="crash_copied">اتنسخت — ابعتها زي ما هي</string>
     <string name="crash_clear">امسح</string>
     <string name="capture_working">بندوّر على ملف الفيديو في الصفحة…</string>
+    <string name="capture_pick">نزّل إيه من الفيديو ده؟</string>
+    <string name="capture_video_best">فيديو — أفضل جودة</string>
+    <string name="capture_audio_only">صوت فقط</string>
     <string name="capture_found">لقيته — التنزيل بدأ</string>
     <string name="capture_none">مفيش ملف ظهر لوحده — فتحتلك الصفحة، ولو الفيديو اشتغل ملفه هيظهر تحت</string>
     <string name="facebook_in_browser">الموقع ده بيتفتح في المتصفح جوه التطبيق — الفيديو بيشتغل هناك، وملفه بيظهر تحت في «ملفات الصفحة»، تدوس عليه ينزل.</string>

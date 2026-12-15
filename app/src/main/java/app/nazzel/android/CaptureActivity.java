@@ -126,14 +126,71 @@ public class CaptureActivity extends Activity {
     private void take(String url) {
         if (done || url == null || !url.startsWith("http") || isFinishing() || isDestroyed()) return;
         done = true;
+        handler.removeCallbacksAndMessages(null);
+        askThenQueue(url);
+    }
+
+    /**
+     * The file is known; what to make of it is his call. Video at the best quality is
+     * the default, so confirming is one tap, and audio only is there because half of
+     * what he saves is sound.
+     */
+    private void askThenQueue(String url) {
+        new Thread(() -> {
+            long size = sizeOf(url);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                String video = getString(R.string.capture_video_best);
+                String audio = getString(R.string.capture_audio_only);
+                if (size > 0) {
+                    String readable = human(size);
+                    video = video + " · " + readable;
+                }
+                String[] choices = {video, audio};
+                new android.app.AlertDialog.Builder(
+                        this, android.R.style.Theme_Material_Light_Dialog_Alert)
+                        .setTitle(getString(R.string.capture_pick))
+                        .setItems(choices, (dialog, which) -> queue(url, which == 1 ? "audio" : "best"))
+                        // Backing out means he changed his mind, not a download he
+                        // never confirmed.
+                        .setOnCancelListener(dialog -> finish())
+                        .show();
+            });
+        }, "nazzel-capture-size").start();
+    }
+
+    private void queue(String url, String quality) {
         Intent intent = new Intent(this, DownloadService.class);
         intent.setAction(DownloadService.ACTION_START);
         intent.putExtra(DownloadService.EXTRA_URL, url);
-        intent.putExtra(DownloadService.EXTRA_QUALITY, "best");
+        intent.putExtra(DownloadService.EXTRA_QUALITY, quality);
         intent.putExtra(DownloadService.EXTRA_PLAYLIST, false);
         startForegroundService(intent);
         toast(getString(R.string.capture_found));
         finish();
+    }
+
+    /** The size the server reports, so the sheet can say it. Zero when unknown. */
+    private static long sizeOf(String url) {
+        java.net.HttpURLConnection connection = null;
+        try {
+            connection = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            connection.setRequestMethod("HEAD");
+            connection.setConnectTimeout(6000);
+            connection.setReadTimeout(6000);
+            connection.setRequestProperty("User-Agent", CHROME_MOBILE);
+            long length = connection.getContentLengthLong();
+            return length > 0 ? length : 0L;
+        } catch (Exception e) {
+            return 0L;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    private static String human(long bytes) {
+        if (bytes < 1024 * 1024) return (bytes / 1024) + " ك.ب";
+        return String.format(java.util.Locale.US, "%.1f م.ب", bytes / (1024.0 * 1024.0));
     }
 
     /** Nothing came out of the page, so he gets the page itself, where he can look. */
