@@ -477,11 +477,6 @@
             android:text="@string/nav_library" />
 
         <TextView
-            android:id="@+id/navSync"
-            style="@style/NavRow"
-            android:text="@string/nav_sync" />
-
-        <TextView
             android:id="@+id/navBackup"
             style="@style/NavRow"
             android:text="@string/nav_backup" />

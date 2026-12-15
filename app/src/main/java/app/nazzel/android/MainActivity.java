@@ -227,10 +227,6 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 androidx.core.view.GravityCompat.START));
         findViewById(R.id.navQueue).setOnClickListener(view -> showScreen(false));
         findViewById(R.id.navLibrary).setOnClickListener(view -> showScreen(true));
-        findViewById(R.id.navSync).setOnClickListener(view -> {
-            drawer.closeDrawers();
-            startActivity(new Intent(this, SyncActivity.class));
-        });
         findViewById(R.id.navBackup).setOnClickListener(view -> {
             drawer.closeDrawers();
             askBackup();
