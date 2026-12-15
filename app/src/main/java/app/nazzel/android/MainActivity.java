@@ -44,6 +44,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
     private android.widget.CheckBox wifiCheck;
     private android.widget.Spinner qualitySpinner;
     private android.widget.Spinner subtitleSpinner;
+    private android.widget.CheckBox transcriptCheck;
     private android.widget.CheckBox playlistCheck;
     private android.widget.CheckBox archiveCheck;
     private TextView clipboardChip;
@@ -195,6 +196,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         storageLine = findViewById(R.id.storageLine);
         storageLine.setOnClickListener(view -> askToClearTemp());
         qualitySpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.quality_names)));
+        transcriptCheck = findViewById(R.id.transcript);
+        transcriptCheck.setChecked(Prefs.transcript(this));
+        transcriptCheck.setOnCheckedChangeListener((button, checked) -> Prefs.setTranscript(this, checked));
         subtitleSpinner = findViewById(R.id.subtitles);
         subtitleSpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.subtitle_names)));
         subtitleSpinner.setSelection(subtitleIndex(Prefs.subtitleLangs(this)));
@@ -289,6 +293,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 each.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
                 each.putExtra(DownloadService.EXTRA_PLAYLIST, false);
                 each.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
+                each.putExtra(DownloadService.EXTRA_TRANSCRIPT, transcriptCheck.isChecked());
                 startForegroundService(each);
             }
             toast(getString(R.string.multi_queued, links.size()));
@@ -302,6 +307,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             chooser.putExtra(PlaylistActivity.EXTRA_URL, url);
             chooser.putExtra(PlaylistActivity.EXTRA_QUALITY, qualityValue());
             chooser.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
+            chooser.putExtra(DownloadService.EXTRA_TRANSCRIPT, transcriptCheck.isChecked());
             startActivity(chooser);
             return;
         }
@@ -311,6 +317,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         intent.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
         intent.putExtra(DownloadService.EXTRA_PLAYLIST, false);
         intent.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
+        intent.putExtra(DownloadService.EXTRA_TRANSCRIPT, transcriptCheck.isChecked());
         startForegroundService(intent);
         render();
     }
@@ -353,6 +360,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         Job job = new Job("job-" + System.currentTimeMillis(), url);
         job.quality = qualityValue();
         job.subtitles = subtitleValue();
+        job.transcript = transcriptCheck.isChecked();
         job.notBefore = at;
         store.add(job);
         Scheduler.armNext(this);

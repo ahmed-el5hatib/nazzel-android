@@ -249,6 +249,16 @@
                 android:background="@drawable/bg_ghost"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp" />
+
+            <CheckBox
+                android:id="@+id/transcript"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/accent"
+                android:fontFamily="@font/cairo"
+                android:text="@string/transcript_label"
+                android:textColor="@color/muted"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <Button

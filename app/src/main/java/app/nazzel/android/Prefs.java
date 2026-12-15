@@ -17,6 +17,7 @@ public final class Prefs {
     private static final String ENGINE_UPDATED_AT = "engineUpdatedAt";
     private static final String SUBTITLE_LANGS = "subtitleLangs";
     private static final String LOCK = "lock";
+    private static final String TRANSCRIPT = "transcript";
 
     private Prefs() {}
 
@@ -78,6 +79,15 @@ public final class Prefs {
 
     public static void setUpdateCheckedAt(Context context, long millis) {
         prefs(context).edit().putLong(UPDATE_CHECKED_AT, millis).apply();
+    }
+
+    /** Keep a readable transcript beside the download, as well as the subtitle track. */
+    public static boolean transcript(Context context) {
+        return prefs(context).getBoolean(TRANSCRIPT, false);
+    }
+
+    public static void setTranscript(Context context, boolean value) {
+        prefs(context).edit().putBoolean(TRANSCRIPT, value).apply();
     }
 
     /** Ask for the phone's own fingerprint before the app opens. */

@@ -133,6 +133,7 @@
     <string name="search_hint">دوّر في اللي نزّلته</string>
     <string name="schedule_button">أنزّله في وقت تاني</string>
     <string name="subtitle_label">الترجمة</string>
+    <string name="transcript_label">نص مكتوب</string>
     <string-array name="subtitle_names">
         <item>بدون</item>
         <item>عربي</item>

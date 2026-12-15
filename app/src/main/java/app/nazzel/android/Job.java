@@ -42,6 +42,8 @@ public final class Job {
     public long notBefore = 0L;
     /** Subtitle languages for this job, as --sub-langs wants them; empty means none. */
     public String subtitles = "";
+    /** Also keep the transcript as a readable text file, not only the subtitle track. */
+    public boolean transcript = false;
     public String folder;
 
     public Job(String id, String url) {
@@ -73,6 +75,7 @@ public final class Job {
         json.put("items", items);
         json.put("notBefore", notBefore);
         json.put("subtitles", subtitles);
+        json.put("transcript", transcript);
         json.put("folder", folder == null ? "" : folder);
         return json;
     }
@@ -94,6 +97,7 @@ public final class Job {
         job.items = json.optString("items", "");
         job.notBefore = json.optLong("notBefore", 0L);
         job.subtitles = json.optString("subtitles", "");
+        job.transcript = json.optBoolean("transcript", false);
         job.folder = json.optString("folder", "");
         return job;
     }

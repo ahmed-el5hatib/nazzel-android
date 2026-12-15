@@ -177,6 +177,8 @@ public class PlaylistActivity extends Activity {
         intent.putExtra(DownloadService.EXTRA_PLAYLIST, true);
         intent.putExtra(DownloadService.EXTRA_ITEMS, spec);
         intent.putExtra(DownloadService.EXTRA_SUBS, getIntent().getStringExtra(DownloadService.EXTRA_SUBS));
+        intent.putExtra(DownloadService.EXTRA_TRANSCRIPT,
+                getIntent().getBooleanExtra(DownloadService.EXTRA_TRANSCRIPT, false));
         startForegroundService(intent);
         finish();
     }

@@ -50,6 +50,7 @@ public class DownloadService extends Service {
     public static final String EXTRA_PLAYLIST = "app.nazzel.android.extra.PLAYLIST";
     public static final String EXTRA_ITEMS = "app.nazzel.android.extra.ITEMS";
     public static final String EXTRA_SUBS = "app.nazzel.android.extra.SUBS";
+    public static final String EXTRA_TRANSCRIPT = "app.nazzel.android.extra.TRANSCRIPT";
 
     private static final int PROGRESS_NOTIFICATION = 1001;
     private static final int RESULT_NOTIFICATION = 1002;
@@ -128,6 +129,7 @@ public class DownloadService extends Service {
             job.items = items == null ? "" : items.trim();
             String subs = intent.getStringExtra(EXTRA_SUBS);
             job.subtitles = subs == null ? "" : subs.trim();
+            job.transcript = intent.getBooleanExtra(EXTRA_TRANSCRIPT, false);
             store.add(job);
             State.log("اتضاف للطابور: " + url.trim());
         }
@@ -273,6 +275,7 @@ public class DownloadService extends Service {
             }
 
             List<File> produced = newFiles(work, before);
+            if (job.transcript) produced = withTranscript(produced);
             if (produced.isEmpty()) {
                 throw new IllegalStateException("مفيش ملف نزل — يمكن الرابط مش فيديو أو الموقع رفض الطلب.");
             }
@@ -395,6 +398,7 @@ public class DownloadService extends Service {
         // file next to the video when it cannot. Auto-generated tracks count too,
         // because on most videos they are the only Arabic there is.
         String subs = job.subtitles == null ? "" : job.subtitles.trim();
+        if (job.transcript && subs.isEmpty()) subs = "ar";
         if (!subs.isEmpty()) {
             request.addOption("--sub-langs", subs);
             request.addOption("--write-subs");
@@ -496,6 +500,40 @@ public class DownloadService extends Service {
         } catch (Throwable t) {
             Log.w(TAG, "wifi callback: " + t.getMessage());
         }
+    }
+
+    /**
+     * Turns a subtitle track into a text file a person can read, and drops the
+     * track itself. A transcript is the words; timestamps and cue numbers are the
+     * machine's business, and repeating a line because it was on screen twice is
+     * not what he asked for.
+     */
+    private List<File> withTranscript(List<File> produced) {
+        List<File> out = new java.util.ArrayList<>();
+        boolean converted = false;
+        for (File file : produced) {
+            String name = file.getName().toLowerCase(java.util.Locale.US);
+            if (!name.endsWith(".vtt") && !name.endsWith(".srt")) {
+                out.add(file);
+                continue;
+            }
+            try {
+                String text = Transcript.fromSubtitle(file);
+                String base = file.getName().substring(0, file.getName().lastIndexOf('.'));
+                File target = new File(file.getParentFile(), base + ".txt");
+                try (java.io.FileOutputStream stream = new java.io.FileOutputStream(target)) {
+                    stream.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                out.add(target);
+                file.delete();
+                converted = true;
+            } catch (Exception e) {
+                State.log("مش قادر أحوّل النص: " + file.getName());
+                out.add(file);
+            }
+        }
+        if (!converted) State.log("مفيش نص متاح للفيديو ده.");
+        return out;
     }
 
     /** The playlist's own folder, which yt-dlp names after the playlist. */
