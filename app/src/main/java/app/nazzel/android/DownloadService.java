@@ -48,6 +48,7 @@ public class DownloadService extends Service {
     public static final String EXTRA_URL = "app.nazzel.android.extra.URL";
     public static final String EXTRA_QUALITY = "app.nazzel.android.extra.QUALITY";
     public static final String EXTRA_PLAYLIST = "app.nazzel.android.extra.PLAYLIST";
+    public static final String EXTRA_ITEMS = "app.nazzel.android.extra.ITEMS";
 
     private static final int PROGRESS_NOTIFICATION = 1001;
     private static final int RESULT_NOTIFICATION = 1002;
@@ -114,6 +115,8 @@ public class DownloadService extends Service {
             String quality = intent.getStringExtra(EXTRA_QUALITY);
             job.quality = quality == null || quality.isEmpty() ? "best" : quality;
             job.playlist = intent.getBooleanExtra(EXTRA_PLAYLIST, false);
+            String items = intent.getStringExtra(EXTRA_ITEMS);
+            job.items = items == null ? "" : items.trim();
             store.add(job);
             State.log("اتضاف للطابور: " + url.trim());
         }
@@ -367,7 +370,12 @@ public class DownloadService extends Service {
         request.addOption("-o", job.playlist
                 ? new File(work, "%(playlist_title)s/%(title)s.%(ext)s").getAbsolutePath()
                 : new File(work, "%(title)s.%(ext)s").getAbsolutePath());
-        if (!job.playlist) request.addOption("--no-playlist");
+        if (!job.playlist) {
+            request.addOption("--no-playlist");
+        } else if (job.items != null && !job.items.isEmpty()) {
+            // Only what he ticked: yt-dlp takes positions, so the rest is never fetched.
+            request.addOption("--playlist-items", job.items);
+        }
         request.addOption("--no-mtime");
         request.addOption("--newline");
         request.addOption("-c");

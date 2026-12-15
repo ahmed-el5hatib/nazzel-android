@@ -84,4 +84,15 @@
     <string name="update_need_sources">لازم تسمح لـ نزّل إنه يثبّت تطبيقات من الإعدادات</string>
     <string name="update_failed">مش عارف أوصل للتحديث: %1$s</string>
     <string name="update_banner">نسخة جديدة %1$s جاهزة — دوس هنا</string>
+    <string name="playlist_title">قائمة التشغيل</string>
+    <string name="playlist_reading">بقرأ القائمة…</string>
+    <string name="playlist_all">الكل</string>
+    <string name="playlist_none">ولا حاجة</string>
+    <string name="playlist_range">حدّد المدى</string>
+    <string name="playlist_from">من</string>
+    <string name="playlist_to">لـ</string>
+    <string name="playlist_confirm">نزّل المختار</string>
+    <string name="playlist_confirm_count">نزّل المختار (%1$d)</string>
+    <string name="playlist_nothing">مفيش حاجة مختارة</string>
+    <string name="playlist_capped">أول %1$d من %2$d</string>
 </resources>

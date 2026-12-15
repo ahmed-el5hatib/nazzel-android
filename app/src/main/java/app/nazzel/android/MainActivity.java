@@ -229,11 +229,20 @@ public class MainActivity extends Activity {
             toast("الرابط لازم يبدأ بـ http أو https");
             return;
         }
+        // A playlist is a menu before it is a download: he sees what is in it and
+        // keeps what he wants, and only then does anything queue.
+        if (playlistCheck.isChecked()) {
+            Intent chooser = new Intent(this, PlaylistActivity.class);
+            chooser.putExtra(PlaylistActivity.EXTRA_URL, url);
+            chooser.putExtra(PlaylistActivity.EXTRA_QUALITY, qualityValue());
+            startActivity(chooser);
+            return;
+        }
         Intent intent = new Intent(this, DownloadService.class);
         intent.setAction(DownloadService.ACTION_START);
         intent.putExtra(DownloadService.EXTRA_URL, url);
         intent.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
-        intent.putExtra(DownloadService.EXTRA_PLAYLIST, playlistCheck.isChecked());
+        intent.putExtra(DownloadService.EXTRA_PLAYLIST, false);
         startForegroundService(intent);
         render();
     }

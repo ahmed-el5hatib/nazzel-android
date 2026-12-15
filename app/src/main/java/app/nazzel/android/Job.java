@@ -36,6 +36,8 @@ public final class Job {
     public String quality = "best";
     /** A playlist downloads into a folder of its own, and can be packed into one archive. */
     public boolean playlist = false;
+    /** Which positions of the playlist he kept, as yt-dlp's --playlist-items value. */
+    public String items = "";
     public String folder;
 
     public Job(String id, String url) {
@@ -64,6 +66,7 @@ public final class Job {
         json.put("at", createdAt);
         json.put("quality", quality);
         json.put("playlist", playlist);
+        json.put("items", items);
         json.put("folder", folder == null ? "" : folder);
         return json;
     }
@@ -82,6 +85,7 @@ public final class Job {
         job.createdAt = json.optLong("at", System.currentTimeMillis());
         job.quality = json.optString("quality", "best");
         job.playlist = json.optBoolean("playlist", false);
+        job.items = json.optString("items", "");
         job.folder = json.optString("folder", "");
         return job;
     }
