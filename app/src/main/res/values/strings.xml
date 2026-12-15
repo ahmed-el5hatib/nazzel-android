@@ -67,6 +67,17 @@
     <string name="nav_library">المكتبة</string>
     <string name="menu">القائمة</string>
     <string name="nav_update">التحديث</string>
+    <string name="nav_lock">قفل بالبصمة: %1$s</string>
+    <string name="lock_on">شغال</string>
+    <string name="lock_off">مقفول</string>
+    <string name="lock_unavailable">مش متاح على الجهاز</string>
+    <string name="lock_title">افتح نزّل</string>
+    <string name="lock_sub">البصمة أو رقم الجهاز</string>
+    <string name="lock_enable_title">تشغيل القفل</string>
+    <string name="lock_disable_title">قفل البصمة هيتشال</string>
+    <string name="lock_enabled">القفل اتشغّل</string>
+    <string name="lock_disabled">القفل اتشال</string>
+    <string name="lock_unchanged">مفيش تغيير</string>
     <string name="update_title">تحديث التطبيق</string>
     <string name="update_checking">بفحص لو فيه نسخة جديدة…</string>
     <string name="update_current">عندك</string>

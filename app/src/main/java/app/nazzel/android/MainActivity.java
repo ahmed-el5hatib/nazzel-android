@@ -33,7 +33,7 @@ import java.util.Locale;
  * already saved. The desktop window's list and settings are the reference; on a
  * phone the same pieces are stacked instead of spread across a window.
  */
-public class MainActivity extends Activity {
+public class MainActivity extends androidx.fragment.app.FragmentActivity {
 
     private EditText urlField;
     private Button goButton;
@@ -51,6 +51,9 @@ public class MainActivity extends Activity {
     private TextView storageLine;
     private EditText searchField;
     private String searchQuery = "";
+    /** Set once the lock has been satisfied for this opening of the window. */
+    private boolean unlocked = false;
+    private TextView lockRow;
     /** The newest release this app has seen, so the banner and the dialog agree. */
     private Updater.Info latestRelease;
     private JobStore store;
@@ -84,6 +87,7 @@ public class MainActivity extends Activity {
         bind();
         askForNotifications();
         handleShare(getIntent());
+        enforceLock();
         renderEngine();
         renderHistory();
     }
@@ -218,6 +222,9 @@ public class MainActivity extends Activity {
                 androidx.core.view.GravityCompat.START));
         findViewById(R.id.navQueue).setOnClickListener(view -> showScreen(false));
         findViewById(R.id.navLibrary).setOnClickListener(view -> showScreen(true));
+        lockRow = findViewById(R.id.navLock);
+        paintLockRow();
+        lockRow.setOnClickListener(view -> toggleLock());
         findViewById(R.id.navUpdate).setOnClickListener(view -> {
             drawer.closeDrawers();
             UpdateDialog.show(this, latestRelease);
@@ -699,6 +706,57 @@ public class MainActivity extends Activity {
         long total = 0L;
         for (java.io.File child : children) total += sizeOf(child);
         return total;
+    }
+
+    /**
+     * The lock, when he turned it on. A phone that cannot ask (no fingerprint, no
+     * PIN) is never locked out of its own app: it opens, and the drawer row says
+     * the lock is not available rather than pretending.
+     */
+    private void enforceLock() {
+        if (!Prefs.lock(this)) {
+            unlocked = true;
+            return;
+        }
+        if (!Lock.available(this)) {
+            unlocked = true;
+            return;
+        }
+        Lock.ask(this, getString(R.string.lock_title), getString(R.string.lock_sub),
+                () -> unlocked = true,
+                () -> {
+                    if (!unlocked) finish();
+                });
+    }
+
+    private void paintLockRow() {
+        if (lockRow == null) return;
+        String state;
+        if (!Lock.available(this)) {
+            state = getString(R.string.lock_unavailable);
+        } else {
+            state = Prefs.lock(this) ? getString(R.string.lock_on) : getString(R.string.lock_off);
+        }
+        lockRow.setText(getString(R.string.nav_lock, state));
+    }
+
+    /** Turning it on is behind the same check it enforces, so it cannot be done for him. */
+    private void toggleLock() {
+        drawer.closeDrawers();
+        if (!Lock.available(this)) {
+            toast(getString(R.string.lock_unavailable));
+            return;
+        }
+        boolean enable = !Prefs.lock(this);
+        Lock.ask(this, getString(enable ? R.string.lock_enable_title : R.string.lock_disable_title),
+                getString(R.string.lock_sub),
+                () -> {
+                    Prefs.setLock(this, enable);
+                    unlocked = true;
+                    paintLockRow();
+                    toast(getString(enable ? R.string.lock_enabled : R.string.lock_disabled));
+                },
+                () -> toast(getString(R.string.lock_unchanged)));
     }
 
     /**

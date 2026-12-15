@@ -16,6 +16,7 @@ public final class Prefs {
     private static final String UPDATE_CHECKED_AT = "updateCheckedAt";
     private static final String ENGINE_UPDATED_AT = "engineUpdatedAt";
     private static final String SUBTITLE_LANGS = "subtitleLangs";
+    private static final String LOCK = "lock";
 
     private Prefs() {}
 
@@ -77,6 +78,15 @@ public final class Prefs {
 
     public static void setUpdateCheckedAt(Context context, long millis) {
         prefs(context).edit().putLong(UPDATE_CHECKED_AT, millis).apply();
+    }
+
+    /** Ask for the phone's own fingerprint before the app opens. */
+    public static boolean lock(Context context) {
+        return prefs(context).getBoolean(LOCK, false);
+    }
+
+    public static void setLock(Context context, boolean value) {
+        prefs(context).edit().putBoolean(LOCK, value).apply();
     }
 
     /** Which subtitle languages to fetch, as yt-dlp's --sub-langs value; empty means none. */
