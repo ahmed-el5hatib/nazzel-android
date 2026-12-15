@@ -1275,6 +1275,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             labels.add(getString(R.string.action_delete));
         }
         if (job.url != null && job.url.startsWith("http")) {
+            labels.add(getString(R.string.action_watch));
             labels.add(getString(R.string.action_subs));
         }
         labels.add(getString(R.string.action_forget));
@@ -1301,6 +1302,8 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                         askRename(job);
                     } else if (choice.equals(getString(R.string.action_delete))) {
                         askDelete(job);
+                    } else if (choice.equals(getString(R.string.action_watch))) {
+                        watchWithoutSaving(job);
                     } else if (choice.equals(getString(R.string.action_subs))) {
                         askSubtitlesOnly(job);
                     } else if (choice.equals(getString(R.string.action_forget))) {
@@ -1318,6 +1321,53 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                     }
                 })
                 .show();
+    }
+
+    /**
+     * Watch it before deciding. The engine is asked for the direct address of the video
+     * and the player opens that address, so nothing is written to the phone: it streams
+     * from wherever the site serves it, and closing the player ends it.
+     */
+    private void watchWithoutSaving(Job job) {
+        toast(getString(R.string.watch_preparing));
+        new Thread(() -> {
+            String direct = null;
+            String failure = null;
+            try {
+                Engine.ensureReady(this);
+                com.yausername.youtubedl_android.YoutubeDLRequest request =
+                        new com.yausername.youtubedl_android.YoutubeDLRequest(job.url);
+                request.addOption("-g");
+                request.addOption("-f", "best");
+                com.yausername.youtubedl_android.YoutubeDLResponse response =
+                        com.yausername.youtubedl_android.YoutubeDL.getInstance().execute(request);
+                if (response.getExitCode() == 0) {
+                    for (String line : response.getOut().split("\\s+")) {
+                        if (line.startsWith("http")) {
+                            direct = line.trim();
+                            break;
+                        }
+                    }
+                } else {
+                    failure = response.getErr();
+                }
+            } catch (Throwable t) {
+                failure = t.getMessage() == null ? t.toString() : t.getMessage();
+            }
+            final String url = direct;
+            final String why = failure;
+            runOnUiThread(() -> {
+                if (url == null) {
+                    toast(getString(R.string.watch_failed,
+                            Errors.translate(why == null ? "مفيش رابط" : why).text));
+                    return;
+                }
+                Intent player = new Intent(this, PlayerActivity.class);
+                player.putExtra(PlayerActivity.EXTRA_URI, url);
+                player.putExtra(PlayerActivity.EXTRA_TITLE, job.title);
+                startActivity(player);
+            });
+        }, "nazzel-watch").start();
     }
 
     /** The words alone, as an .srt, without downloading the video again. */
