@@ -294,10 +294,9 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         // a wall, helps nobody. The other sites below still get the engine first,
         // because it does work on them, and fall back to the browser when it does not.
         if (browserFirst(url)) {
-            Intent browser = new Intent(this, BrowserActivity.class);
-            browser.putExtra("url", url);
-            startActivity(browser);
-            toast(getString(R.string.facebook_in_browser));
+            Intent capture = new Intent(this, CaptureActivity.class);
+            capture.putExtra("url", url);
+            startActivity(capture);
             return;
         }
         // He often copies a handful of links at once; each becomes its own job, and
@@ -732,9 +731,11 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                     ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
             openParams.topMargin = dp(8);
             open.setOnClickListener(view -> {
-                Intent browser = new Intent(this, BrowserActivity.class);
-                browser.putExtra("url", job.url);
-                startActivity(browser);
+                // The hidden capture first: on these sites it usually ends with a
+                // download and no browser screen at all, and it falls back by itself.
+                Intent capture = new Intent(this, CaptureActivity.class);
+                capture.putExtra("url", job.url);
+                startActivity(capture);
             });
             row.addView(open, openParams);
         }

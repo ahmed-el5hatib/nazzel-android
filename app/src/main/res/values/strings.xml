@@ -63,6 +63,9 @@
     <string name="fix_update">حدّث yt-dlp</string>
     <string name="fix_retry">جرّب تاني</string>
     <string name="open_in_browser">افتحه في المتصفح</string>
+    <string name="capture_working">بندوّر على ملف الفيديو في الصفحة…</string>
+    <string name="capture_found">لقيته — التنزيل بدأ</string>
+    <string name="capture_none">مفيش ملف ظهر لوحده — فتحتلك الصفحة، ولو الفيديو اشتغل ملفه هيظهر تحت</string>
     <string name="facebook_in_browser">الموقع ده بيتفتح في المتصفح جوه التطبيق — الفيديو بيشتغل هناك، وملفه بيظهر تحت في «ملفات الصفحة»، تدوس عليه ينزل.</string>
     <string name="broken_merge">الملف نزل متفرّق (صوت وصورة منفصلين) والدمج ما تمّش — مش هينزل كده.</string>
     <string name="nav_queue">الطابور</string>
