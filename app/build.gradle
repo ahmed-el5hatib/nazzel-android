@@ -8,8 +8,8 @@ android {
         applicationId 'app.nazzel.android'
         minSdk 29
         targetSdk 34
-        versionCode 30
-        versionName '0.4.8'
+        versionCode 31
+        versionName '0.4.9'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
 
@@ -49,7 +49,14 @@ configurations.all {
 }
 
 dependencies {
-    implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    // The engine: upstream, unless a build of our own is dropped in libs/ and asked for with
+    // -PwithEngineAar. That build is the same library with a Python bundle that carries
+    // curl_cffi, so yt-dlp can impersonate a browser; see engine/README.md.
+    if (project.hasProperty('withEngineAar') && file('libs/nazzel-engine-0.18.1.aar').exists()) {
+        implementation files('libs/nazzel-engine-0.18.1.aar')
+    } else {
+        implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
+    }
     // The full build merges best video + audio, which needs ffmpeg. It costs about
     // 35 MB per ABI, so -PwithFfmpeg=false still produces the small no-merge build
     // from the same source, for a phone that will not take the big APK.

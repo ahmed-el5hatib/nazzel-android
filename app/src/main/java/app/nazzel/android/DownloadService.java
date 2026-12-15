@@ -271,16 +271,29 @@ public class DownloadService extends Service {
             } catch (Throwable first) {
                 if (paused || canceled) throw first;
                 String reason = first.getMessage() == null ? first.toString() : first.getMessage();
-                if (!wantsSingleStream(reason)) throw first;
-                State.log("أعلى جودة مش متاحة للرابط ده — بنزل أفضل ملف واحد بدالها.");
-                State.log(reason.trim());
-                job.percent = -1f;
-                response = YoutubeDL.getInstance().execute(
-                        requestFor(job.url, work, false, job), processId(), callback(job));
-                if (response.getExitCode() != 0) {
-                    throw new IllegalStateException(cleanError(response.getErr(), response.getOut()));
+                // A site that wants a browser is worth one retry that looks like one, when
+                // the engine can do it. Otherwise this fails the same way and says why.
+                if (reason != null && reason.toLowerCase(java.util.Locale.US).contains("impersonat")) {
+                    State.log("الموقع عايز انتحال متصفح — بنعيد المحاولة بيه.");
+                    job.percent = -1f;
+                    response = YoutubeDL.getInstance().execute(
+                            requestFor(job.url, work, Engine.hasFfmpeg(), job, true), processId(), callback(job));
+                    if (response.getExitCode() != 0) {
+                        throw new IllegalStateException(cleanError(response.getErr(), response.getOut()));
+                    }
+                    noteCodecs(response.getOut());
+                } else {
+                    if (!wantsSingleStream(reason)) throw first;
+                    State.log("أعلى جودة مش متاحة للرابط ده — بنزل أفضل ملف واحد بدالها.");
+                    State.log(reason.trim());
+                    job.percent = -1f;
+                    response = YoutubeDL.getInstance().execute(
+                            requestFor(job.url, work, false, job), processId(), callback(job));
+                    if (response.getExitCode() != 0) {
+                        throw new IllegalStateException(cleanError(response.getErr(), response.getOut()));
+                    }
+                    noteCodecs(response.getOut());
                 }
-                noteCodecs(response.getOut());
             }
 
             List<File> produced = newFiles(work, before);
@@ -391,6 +404,15 @@ public class DownloadService extends Service {
      * both when it is not. -c keeps a partial file from a paused or killed job.
      */
     private YoutubeDLRequest requestFor(String url, File work, boolean merge, Job job) {
+        return requestFor(url, work, merge, job, false);
+    }
+
+    /**
+     * The same request, optionally asking yt-dlp to look like a real browser. Only the
+     * engine build that carries curl_cffi can do that; on the ordinary one the request
+     * fails and the row says so.
+     */
+    private YoutubeDLRequest requestFor(String url, File work, boolean merge, Job job, boolean impersonate) {
         YoutubeDLRequest request = new YoutubeDLRequest(url);
         // A playlist lands in a folder named after itself, the way the desktop app does it,
         // so the files arrive as one thing instead of loose in the download folder.
@@ -404,6 +426,7 @@ public class DownloadService extends Service {
             request.addOption("--playlist-items", job.items);
         }
         request.addOption("--no-mtime");
+        if (impersonate) request.addOption("--impersonate", "chrome");
         // A slice of a video, not the whole thing. It needs ffmpeg to cut and to
         // start on a keyframe, so it is only asked for when ffmpeg is there.
         if (job.section != null && !job.section.isEmpty() && Engine.hasFfmpeg()) {
