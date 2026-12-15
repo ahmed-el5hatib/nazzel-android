@@ -253,6 +253,11 @@ public class DownloadService extends Service {
         notifyProgress(getString(R.string.status_preparing), -1, "", true);
 
         try {
+            if (!Engine.isReady()) {
+                // The one-time unpack, said out loud instead of a silent pause.
+                State.message = getString(R.string.tools_first_time);
+                notifyProgress(getString(R.string.tools_first_time), -1, "", true);
+            }
             Engine.ensureReady(this);
             Map<String, Long> before = snapshot(work);
             // The next bug report about a file that will not play needs these two lines.

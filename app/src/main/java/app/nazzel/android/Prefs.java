@@ -15,6 +15,7 @@ public final class Prefs {
     private static final String UPDATE_READY_VERSION = "updateReadyVersion";
     private static final String UPDATE_CHECKED_AT = "updateCheckedAt";
     private static final String ENGINE_UPDATED_AT = "engineUpdatedAt";
+    private static final String ENGINE_STAMP = "engineStamp";
     private static final String SUBTITLE_LANGS = "subtitleLangs";
     private static final String LOCK = "lock";
     private static final String TRANSCRIPT = "transcript";
@@ -109,6 +110,15 @@ public final class Prefs {
     }
 
     /** When yt-dlp was last refreshed on its own, so it happens once a day, not on every open. */
+    /** Which bundle was unpacked last, so a launch can tell "first time" from "already". */
+    public static String engineStamp(Context context) {
+        return prefs(context).getString(ENGINE_STAMP, "");
+    }
+
+    public static void setEngineStamp(Context context, String value) {
+        prefs(context).edit().putString(ENGINE_STAMP, value).apply();
+    }
+
     public static long engineUpdatedAt(Context context) {
         return prefs(context).getLong(ENGINE_UPDATED_AT, 0L);
     }

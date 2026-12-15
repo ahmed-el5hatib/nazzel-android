@@ -29,6 +29,29 @@ public final class Engine {
 
     private Engine() {}
 
+    /**
+     * The fingerprint of what was unpacked: the app version plus the size of the bundled
+     * python library. The library itself unpacks once and remembers the size of that
+     * library, so a new build with a different bundle unpacks once and a later launch
+     * does not. This stamp is ours, so the log can say plainly which of the two happened.
+     */
+    private static String stamp(Context context) {
+        try {
+            java.io.File pythonLib = new java.io.File(
+                    context.getApplicationInfo().nativeLibraryDir, "libpython.zip.so");
+            long code;
+            try {
+                code = context.getPackageManager()
+                        .getPackageInfo(context.getPackageName(), 0).getLongVersionCode();
+            } catch (Throwable t) {
+                code = 0L;
+            }
+            return code + ":" + pythonLib.length();
+        } catch (Throwable t) {
+            return "0:0";
+        }
+    }
+
     public static synchronized void ensureReady(Context context) throws YoutubeDLException {
         if (ready) return;
         // A failure is not permanent: the folder may have been full, or the unpack may
@@ -69,6 +92,12 @@ public final class Engine {
         }
         ready = true;
         error = null;
+        String now = stamp(context);
+        String before = Prefs.engineStamp(context);
+        State.log(now.equals(before)
+                ? "الأدوات جاهزة من قبل — مش محتاجة فك تاني"
+                : "الأدوات اتفكت أول مرة للنسخة دي (" + now + ")");
+        Prefs.setEngineStamp(context, now);
         State.log("yt-dlp " + (version == null ? "?" : version)
                 + (hasFfmpeg() ? " · ffmpeg جاهز" : " · ffmpeg مش موجود"));
     }
@@ -83,6 +112,9 @@ public final class Engine {
         long day = 24L * 60L * 60L * 1000L;
         if (System.currentTimeMillis() - Prefs.engineUpdatedAt(context) < day) return;
         if (Updater.busy(context)) return;
+        // Never while a download runs: the refresh replaces the yt-dlp binary, and a job
+        // that is mid-extraction would be reading it at the time.
+        if (State.status == State.RUNNING) return;
         Context app = context.getApplicationContext();
         new Thread(() -> {
             String line;

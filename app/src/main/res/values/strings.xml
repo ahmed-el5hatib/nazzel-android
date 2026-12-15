@@ -8,6 +8,7 @@
     <string name="paste">لصق</string>
     <string name="status_idle">جاهز</string>
     <string name="status_preparing">بجهّز الأدوات…</string>
+    <string name="tools_first_time">بجهّز الأدوات أول مرة للنسخة دي — بعد كده مش بتتكرر</string>
     <string name="status_starting">ببدأ التنزيل…</string>
     <string name="status_running">بينزّل</string>
     <string name="status_publishing">بحفظ الملف في التنزيلات…</string>
