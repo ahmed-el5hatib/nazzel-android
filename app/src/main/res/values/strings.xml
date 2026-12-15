@@ -63,6 +63,8 @@
     <string name="fix_update">حدّث yt-dlp</string>
     <string name="fix_retry">جرّب تاني</string>
     <string name="open_in_browser">افتحه في المتصفح</string>
+    <string name="error_details">التفاصيل</string>
+    <string name="error_details_copied">اتنسخت — ابعتها زي ما هي</string>
     <string name="crash_title">التطبيق قفل آخر مرة</string>
     <string name="crash_copy">انسخ التفاصيل</string>
     <string name="crash_copied">اتنسخت — ابعتها زي ما هي</string>

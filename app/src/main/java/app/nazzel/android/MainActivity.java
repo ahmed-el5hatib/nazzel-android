@@ -780,6 +780,22 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 startActivity(browser);
             });
             row.addView(open, openParams);
+
+            // The words the engine actually used, so a failure can be sent instead of
+            // described. The screen shows a translation; this is the original.
+            Button details = new Button(this);
+            details.setText(getString(R.string.error_details));
+            details.setAllCaps(false);
+            details.setTextSize(12.5f);
+            details.setTextColor(getColor(R.color.muted));
+            details.setBackgroundResource(R.drawable.bg_ghost);
+            details.setStateListAnimator(null);
+            LinearLayout.LayoutParams detailsParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
+            detailsParams.topMargin = dp(8);
+            detailsParams.setMarginStart(dp(8));
+            details.setOnClickListener(view -> copyJobDetails(job));
+            row.addView(details, detailsParams);
         }
         if (Job.ERROR.equals(job.status) && job.errorAction != null
                 && !Errors.NONE.equals(job.errorAction)) {
@@ -877,6 +893,23 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         } catch (Exception e) {
             toast("مفيش حاجة تقدر تفتح الملف ده — افتحه من مجلد التنزيلات.");
         }
+    }
+
+    /** The failure as the engine wrote it, plus the last lines of the job log. */
+    private void copyJobDetails(Job job) {
+        StringBuilder text = new StringBuilder();
+        text.append("nazzel ").append(Updater.currentVersion(this)).append('\n');
+        text.append("url: ").append(job.url).append('\n');
+        text.append("quality: ").append(job.quality).append(" · ffmpeg: ")
+                .append(Engine.hasFfmpeg()).append('\n');
+        text.append("error: ").append(job.error == null ? "" : job.error).append('\n');
+        text.append("--- log ---\n");
+        for (String line : State.logTail(40)) text.append(line).append('\n');
+        android.content.ClipboardManager clipboard =
+                (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (clipboard == null) return;
+        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("nazzel error", text.toString()));
+        toast(getString(R.string.error_details_copied));
     }
 
     /** Everything finished and playable, in queue order, so the player can move between them. */

@@ -32,6 +32,7 @@ public class CaptureActivity extends Activity {
             "Mozilla/5.0 (Linux; Android 13; SM-G991B) AppleWebKit/537.36 (KHTML, like Gecko) "
                     + "Chrome/131.0.0.0 Mobile Safari/537.36";
 
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
     private WebView web;
     private String pageUrl;
     private boolean done;
@@ -78,7 +79,7 @@ public class CaptureActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 look(view);
                 for (long delay : new long[]{1200, 3000, 6000, 10000, 15000}) {
-                    web.postDelayed(() -> look(web), delay);
+                    handler.postDelayed(() -> look(web), delay);
                 }
             }
 
@@ -93,12 +94,14 @@ public class CaptureActivity extends Activity {
 
         web.loadUrl(pageUrl);
         toast(getString(R.string.capture_working));
-        web.postDelayed(this::giveUp, GIVE_UP_AFTER);
+        handler.postDelayed(this::giveUp, GIVE_UP_AFTER);
     }
 
     /** The media elements the page holds, including one a player set a moment ago. */
     private void look(WebView view) {
-        if (done) return;
+        // A destroyed WebView answers JavaScript by crashing the process, and the
+        // callbacks outlive the screen, so every entry point checks the flag first.
+        if (done || view == null || isFinishing() || isDestroyed()) return;
         String js = "(function(){var out=[];"
                 + "document.querySelectorAll('video,audio,source').forEach(function(el){"
                 + "if(el.src)out.push(el.src);if(el.currentSrc)out.push(el.currentSrc);"
@@ -121,7 +124,7 @@ public class CaptureActivity extends Activity {
 
     /** First file wins: a page that offers several is still one video to him. */
     private void take(String url) {
-        if (done || url == null || !url.startsWith("http")) return;
+        if (done || url == null || !url.startsWith("http") || isFinishing() || isDestroyed()) return;
         done = true;
         Intent intent = new Intent(this, DownloadService.class);
         intent.setAction(DownloadService.ACTION_START);
@@ -135,7 +138,7 @@ public class CaptureActivity extends Activity {
 
     /** Nothing came out of the page, so he gets the page itself, where he can look. */
     private void giveUp() {
-        if (done) return;
+        if (done || isFinishing() || isDestroyed()) return;
         done = true;
         Intent browser = new Intent(this, BrowserActivity.class);
         browser.putExtra("url", pageUrl);
@@ -146,9 +149,16 @@ public class CaptureActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        done = true;
+        handler.removeCallbacksAndMessages(null);
         if (web != null) {
-            web.stopLoading();
-            web.destroy();
+            try {
+                web.stopLoading();
+                web.setWebViewClient(new WebViewClient());
+                web.destroy();
+            } catch (Throwable ignored) {
+                // Tearing a WebView down must never be what closes the app.
+            }
             web = null;
         }
         super.onDestroy();
