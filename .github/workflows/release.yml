@@ -49,11 +49,17 @@ jobs:
           free -m || true
           ./gradlew --no-daemon --stacktrace assembleRelease
 
+      # Two names on purpose: the versioned one so a release is pinned forever, and
+      # a fixed one so /releases/latest/download/nazzel-android.apk always resolves
+      # to the newest build. That fixed URL is what the QR code and the desktop app point at.
       - name: Name the artifact
         run: |
-          cp app/build/outputs/apk/release/app-release.apk "nazzel-android-${GITHUB_REF_NAME#v}-full.apk"
-          sha256sum "nazzel-android-${GITHUB_REF_NAME#v}-full.apk" > "nazzel-android-${GITHUB_REF_NAME#v}-full.apk.sha256"
-          cat "nazzel-android-${GITHUB_REF_NAME#v}-full.apk.sha256"
+          VERSIONED="nazzel-android-${GITHUB_REF_NAME#v}-full.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$VERSIONED"
+          sha256sum "$VERSIONED" > "$VERSIONED.sha256"
+          cp app/build/outputs/apk/release/app-release.apk nazzel-android.apk
+          sha256sum nazzel-android.apk > nazzel-android.apk.sha256
+          cat "$VERSIONED.sha256" nazzel-android.apk.sha256
 
       - name: Attach it to the release
         uses: softprops/action-gh-release@v2
@@ -61,5 +67,7 @@ jobs:
           files: |
             nazzel-android-*-full.apk
             nazzel-android-*-full.apk.sha256
+            nazzel-android.apk
+            nazzel-android.apk.sha256
           fail_on_unmatched_files: true
           generate_release_notes: true
