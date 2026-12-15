@@ -116,6 +116,10 @@
         </service>
 
         <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".UpdateCheckReceiver"
             android:exported="false" />
 

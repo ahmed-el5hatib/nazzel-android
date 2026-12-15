@@ -101,6 +101,7 @@
     <string name="notif_play">شغّل</string>
     <string name="update_check">تحقق من التحديث</string>
     <string name="update_file_bad">الملف اللي نزل مش سليم — اتمسح، جرّب التحقق من التحديث تاني.</string>
+    <string name="update_install_refused">التثبيت اترفض (%1$s) — التفاصيل في السجل.</string>
     <string name="update_already_newest">الملف اللي نزل مش أحدث من اللي عندك — اتمسح. جرّب «تحقق من التحديث».</string>
     <string name="channel_updates">تحديثات نزّل</string>
     <string name="channel_updates_text">إشعار لما تنزل نسخة جديدة</string>

@@ -2,6 +2,7 @@ package app.nazzel.android;
 
 import android.app.Activity;
 import android.content.Context;
+import android.app.PendingIntent;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
@@ -278,12 +279,47 @@ public final class Updater {
             }
             return;
         }
+        // The session API, not ACTION_VIEW on a provider URI: the installer reads the
+        // bytes itself from a stream this app opens, so nothing depends on a URI grant
+        // surviving a trip through another app's process. That grant is the piece that
+        // produces "the package appears to be invalid" when it does not survive.
+        try {
+            installWithSession(activity, apk);
+            return;
+        } catch (Throwable t) {
+            State.log("جلسة التثبيت ما اشتغلتش — بنجرّب الطريقة القديمة: "
+                    + (t.getMessage() == null ? t.toString() : t.getMessage()));
+        }
         Uri uri = FileProvider.getUriForFile(activity,
                 activity.getPackageName() + ".fileprovider", apk);
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(uri, "application/vnd.android.package-archive");
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
         activity.startActivity(intent);
+    }
+
+    /** Streams the verified file into an installer session and commits it. */
+    private static void installWithSession(Activity activity, File apk) throws Exception {
+        android.content.pm.PackageInstaller installer =
+                activity.getPackageManager().getPackageInstaller();
+        android.content.pm.PackageInstaller.SessionParams params =
+                new android.content.pm.PackageInstaller.SessionParams(
+                        android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        params.setAppPackageName(activity.getPackageName());
+        int sessionId = installer.createSession(params);
+        android.content.pm.PackageInstaller.Session session = installer.openSession(sessionId);
+        try (java.io.InputStream in = new java.io.FileInputStream(apk);
+             java.io.OutputStream out = session.openWrite("nazzel.apk", 0, apk.length())) {
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            session.fsync(out);
+        }
+        Intent result = new Intent(activity, InstallResultReceiver.class);
+        PendingIntent pending = PendingIntent.getBroadcast(activity, 91, result,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        session.commit(pending.getIntentSender());
+        session.close();
     }
 
     /** An APK starts with the zip signature; anything else is not one. */
