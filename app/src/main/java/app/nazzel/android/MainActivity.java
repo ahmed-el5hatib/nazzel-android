@@ -1038,6 +1038,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             labels.add(getString(R.string.action_demote));
         }
         if (Job.DONE.equals(job.status)) {
+            labels.add(getString(R.string.convert_action));
             labels.add(getString(R.string.action_rename));
             labels.add(getString(R.string.action_delete));
         }
@@ -1058,6 +1059,8 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                         store.demote(job.id);
                         lastHistorySize = -1;
                         renderHistory();
+                    } else if (choice.equals(getString(R.string.convert_action))) {
+                        askConvert(job);
                     } else if (choice.equals(getString(R.string.action_rename))) {
                         askRename(job);
                     } else if (choice.equals(getString(R.string.action_delete))) {
@@ -1068,6 +1071,29 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                         lastHistorySize = -1;
                         renderHistory();
                     }
+                })
+                .show();
+    }
+
+    /** What to turn it into. The source is never touched; a new file appears beside it. */
+    private void askConvert(Job job) {
+        if (job.fileUri == null || job.fileUri.isEmpty()) {
+            toast(getString(R.string.convert_failed, "مفيش ملف"));
+            return;
+        }
+        String[] options = {
+                getString(R.string.convert_mp3),
+                getString(R.string.convert_opus),
+                getString(R.string.convert_gif),
+                getString(R.string.convert_720),
+        };
+        String[] formats = {"mp3", "opus", "gif", "720"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.convert_title))
+                .setItems(options, (dialog, which) -> {
+                    ConvertService.start(this, job.fileUri,
+                            job.fileName == null ? job.title : job.fileName, formats[which]);
+                    toast(getString(R.string.convert_running));
                 })
                 .show();
     }

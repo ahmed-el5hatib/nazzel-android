@@ -119,6 +119,11 @@
         </receiver>
 
         <service
+            android:name=".ConvertService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
             android:name=".WatchService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />

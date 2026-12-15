@@ -111,6 +111,35 @@ public final class Engine {
         return new File(new File(context.getApplicationContext().getFilesDir(), "bin"), "ffmpeg");
     }
 
+    /**
+     * The ffmpeg that actually exists on this phone: the one in the app's own bin
+     * folder, or the one the bundled module unpacked into its private packages
+     * folder. The layout inside that folder belongs to the library, so it is
+     * searched rather than assumed.
+     */
+    public static File bundledFfmpeg(Context context) {
+        File installed = ffmpegBinary(context);
+        if (installed.isFile()) return installed;
+        File root = new File(context.getApplicationContext().getNoBackupFilesDir(), "youtubedl-android");
+        return findExecutable(root, "ffmpeg", 0);
+    }
+
+    private static File findExecutable(File dir, String name, int depth) {
+        if (dir == null || depth > 5) return null;
+        File[] children = dir.listFiles();
+        if (children == null) return null;
+        for (File child : children) {
+            if (child.isFile() && name.equals(child.getName()) && child.canExecute()) return child;
+        }
+        for (File child : children) {
+            if (child.isDirectory()) {
+                File found = findExecutable(child, name, depth + 1);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
     public static String version() {
         return version;
     }

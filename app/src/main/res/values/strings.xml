@@ -169,6 +169,16 @@
     <string name="section_bad">اكتب الوقت زي 1:30 أو 0:05:00، وخلي النهاية بعد البداية</string>
     <string name="section_needs_ffmpeg">المقطع محتاج ffmpeg — مش موجود في النسخة دي</string>
     <string name="section_tag">مقطع</string>
+    <string name="convert_title">تحويل الصيغة</string>
+    <string name="convert_running">بحوّل الملف…</string>
+    <string name="convert_action">حوّل الصيغة</string>
+    <string name="convert_done">خلص: %1$s</string>
+    <string name="convert_failed">التحويل فشل: %1$s</string>
+    <string name="convert_no_ffmpeg">ffmpeg مش موجود في النسخة دي، والتحويل محتاجه.</string>
+    <string name="convert_mp3">صوت MP3</string>
+    <string name="convert_opus">صوت OPUS</string>
+    <string name="convert_gif">صورة GIF (أول 10 ثواني)</string>
+    <string name="convert_720">فيديو 720p</string>
     <string name="subtitle_label">الترجمة</string>
     <string name="transcript_label">نص مكتوب</string>
     <string-array name="subtitle_names">
