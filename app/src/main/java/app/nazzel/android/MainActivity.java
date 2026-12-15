@@ -227,6 +227,10 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 androidx.core.view.GravityCompat.START));
         findViewById(R.id.navQueue).setOnClickListener(view -> showScreen(false));
         findViewById(R.id.navLibrary).setOnClickListener(view -> showScreen(true));
+        findViewById(R.id.navBackup).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            askBackup();
+        });
         findViewById(R.id.navWatch).setOnClickListener(view -> {
             drawer.closeDrawers();
             startActivity(new Intent(this, WatchActivity.class));
@@ -757,6 +761,92 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         long total = 0L;
         for (java.io.File child : children) total += sizeOf(child);
         return total;
+    }
+
+    private static final int REQUEST_EXPORT = 21;
+    private static final int REQUEST_IMPORT = 22;
+
+    /**
+     * One file, two directions. Export writes it wherever he picks; import merges
+     * what is in it and never deletes what he already has, so importing the same
+     * file twice changes nothing.
+     */
+    private void askBackup() {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.backup_title))
+                .setMessage(getString(R.string.backup_body))
+                .setNegativeButton(getString(R.string.backup_import), (dialog, which) -> {
+                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("*/*");
+                    startActivityForResult(pick, REQUEST_IMPORT);
+                })
+                .setPositiveButton(getString(R.string.backup_export), (dialog, which) -> {
+                    Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    create.addCategory(Intent.CATEGORY_OPENABLE);
+                    create.setType("application/json");
+                    create.putExtra(Intent.EXTRA_TITLE, "nazzel-backup-" + dayStamp() + ".json");
+                    startActivityForResult(create, REQUEST_EXPORT);
+                })
+                .show();
+    }
+
+    private static String dayStamp() {
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        return String.format(Locale.US, "%04d-%02d-%02d",
+                now.get(java.util.Calendar.YEAR),
+                now.get(java.util.Calendar.MONTH) + 1,
+                now.get(java.util.Calendar.DAY_OF_MONTH));
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        if (requestCode == REQUEST_EXPORT) {
+            new Thread(() -> {
+                String message;
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) throw new java.io.IOException("مش قادر أفتح الملف للكتابة");
+                    Backup.exportTo(this, out);
+                    message = getString(R.string.backup_exported,
+                            store.all().size(), WatchStore.get(this).all().size());
+                } catch (Exception e) {
+                    message = getString(R.string.backup_failed,
+                            e.getMessage() == null ? e.toString() : e.getMessage());
+                }
+                String finalMessage = message;
+                runOnUiThread(() -> toast(finalMessage));
+            }, "nazzel-backup-export").start();
+        } else if (requestCode == REQUEST_IMPORT) {
+            new Thread(() -> {
+                Backup.Result result;
+                try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                    if (in == null) throw new java.io.IOException("مش قادر أقرأ الملف");
+                    result = Backup.importFrom(this, in);
+                } catch (Exception e) {
+                    result = new Backup.Result();
+                    result.error = e.getMessage() == null ? e.toString() : e.getMessage();
+                }
+                Backup.Result finalResult = result;
+                runOnUiThread(() -> {
+                    if (finalResult.error != null) {
+                        toast(getString(R.string.backup_failed, finalResult.error));
+                        return;
+                    }
+                    if (finalResult.jobsAdded == 0 && finalResult.watchesAdded == 0) {
+                        toast(getString(R.string.backup_nothing));
+                    } else {
+                        toast(getString(R.string.backup_imported,
+                                finalResult.jobsAdded, finalResult.watchesAdded));
+                    }
+                    lastHistorySize = -1;
+                    renderHistory();
+                    Scheduler.armWatches(this);
+                });
+            }, "nazzel-backup-import").start();
+        }
     }
 
     /** Counted as files land, so the numbers survive the queue being trimmed. */

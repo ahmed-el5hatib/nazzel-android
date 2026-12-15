@@ -264,6 +264,7 @@ public class DownloadService extends Service {
                 if (response.getExitCode() != 0) {
                     throw new IllegalStateException(cleanError(response.getErr(), response.getOut()));
                 }
+                noteCodecs(response.getOut());
             } catch (Throwable first) {
                 if (paused || canceled) throw first;
                 String reason = first.getMessage() == null ? first.toString() : first.getMessage();
@@ -276,6 +277,7 @@ public class DownloadService extends Service {
                 if (response.getExitCode() != 0) {
                     throw new IllegalStateException(cleanError(response.getErr(), response.getOut()));
                 }
+                noteCodecs(response.getOut());
             }
 
             List<File> produced = newFiles(work, before);
@@ -399,6 +401,9 @@ public class DownloadService extends Service {
             request.addOption("--playlist-items", job.items);
         }
         request.addOption("--no-mtime");
+        // The formats that actually ended up in the file, so a "will not play" report
+        // can be answered with a codec instead of a guess.
+        request.addOption("--print", "after_move:NAZZEL-CODEC %(vcodec)s|%(acodec)s|%(ext)s");
         // Subtitles: embedded into the file when ffmpeg can do it, and as a sidecar
         // file next to the video when it cannot. Auto-generated tracks count too,
         // because on most videos they are the only Arabic there is.
@@ -427,7 +432,13 @@ public class DownloadService extends Service {
         else if ("720".equals(quality)) cap = "[height<=720]";
         else if ("480".equals(quality)) cap = "[height<=480]";
         if (merge) {
-            request.addOption("-f", "bv*" + cap + "+ba/b" + cap + "/b/best");
+            // H.264 and AAC first, on purpose: a phone plays those everywhere, while
+            // VP9 or AV1 inside an mp4 is refused by plenty of players and galleries.
+            // The rest of the chain is the old behaviour when a site has no H.264.
+            request.addOption("-f",
+                    "bv*" + cap + "[vcodec^=avc1]+ba[acodec^=mp4a]"
+                            + "/bv*" + cap + "[vcodec^=avc1]+ba"
+                            + "/bv*" + cap + "+ba/b" + cap + "/b/best");
             request.addOption("--merge-output-format", "mp4");
             if (Engine.ffmpegNeedsPath()) {
                 request.addOption("--ffmpeg-location", Engine.ffmpegBinary(this).getAbsolutePath());
@@ -436,6 +447,37 @@ public class DownloadService extends Service {
             request.addOption("-f", "b" + cap + "[ext=mp4]/b" + cap + "/b/best");
         }
         return request;
+    }
+
+    /**
+     * What the file really is, codec-wise, and whether that is something a phone
+     * will play. Logged, never silent: a file that is H.265 or VP9 inside an mp4
+     * opens on some phones and not on others, and the log is where that shows up.
+     */
+    private void noteCodecs(String out) {
+        if (out == null) return;
+        for (String line : out.split("\n")) {
+            String trimmed = line.trim();
+            if (!trimmed.startsWith("NAZZEL-CODEC")) continue;
+            String[] parts = trimmed.substring("NAZZEL-CODEC".length()).trim().split("\\|");
+            String video = parts.length > 0 ? parts[0] : "?";
+            String audio = parts.length > 1 ? parts[1] : "?";
+            String container = parts.length > 2 ? parts[2] : "?";
+            State.log("الكوديك: صورة " + video + " · صوت " + audio + " · " + container);
+            String lower = video.toLowerCase(java.util.Locale.US);
+            if (!lower.startsWith("avc1") && !lower.startsWith("h264")
+                    && !lower.startsWith("hev") && !lower.startsWith("h265")
+                    && !"none".equals(lower) && !"audio".equals(jobQualityHint())) {
+                State.log("الفيديو مش H.264 — بعض المشغلات على الموبايل ممكن ترفضه.");
+            }
+            return;
+        }
+    }
+
+    /** The quality of the job being run right now, for the codec note. */
+    private String jobQualityHint() {
+        Job job = currentId == null ? null : store.get(currentId);
+        return job == null || job.quality == null ? "best" : job.quality;
     }
 
     /** yt-dlp could not give what was asked for: worth one more try as a single file. */

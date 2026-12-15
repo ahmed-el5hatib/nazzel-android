@@ -72,6 +72,15 @@
     <string name="tile_label">نزّل</string>
     <string name="nav_browser">المتصفح</string>
     <string name="nav_watch">المتابعة</string>
+    <string name="nav_backup">نسخة احتياطية</string>
+    <string name="backup_title">نسخة احتياطية</string>
+    <string name="backup_body">ملف واحد فيه الإعدادات والطابور والمتابعات، تنقله للجهاز التاني وتستورده هناك. التنزيلات نفسها وملفاتها مش جواه.</string>
+    <string name="backup_export">صدّر</string>
+    <string name="backup_import">استورد</string>
+    <string name="backup_exported">اتكتب: %1$d مهمة و%2$d متابعة</string>
+    <string name="backup_imported">اتضاف: %1$d مهمة و%2$d متابعة</string>
+    <string name="backup_nothing">مفيش حاجة اتضافت — كل اللي في الملف موجود عندك</string>
+    <string name="backup_failed">مش عارف: %1$s</string>
     <string name="watch_add">أضف متابعة</string>
     <string name="watch_check_now">افحص دلوقتي</string>
     <string name="watch_check_one">افحص</string>

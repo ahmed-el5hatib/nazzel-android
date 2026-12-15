@@ -76,6 +76,14 @@ public final class MediaPublisher {
             stem = name.substring(0, dot);
             ext = name.substring(dot);
         }
+        // A video title can be a whole sentence with Arabic, dots, pipes and hashes in
+        // it. MediaStore is happier with a name it can store whole, and a name that
+        // keeps its extension is a name that opens.
+        int maxStem = 90;
+        if (stem.length() > maxStem) {
+            stem = stem.substring(0, maxStem).trim();
+            name = stem + ext;
+        }
         String candidate = name;
         int n = 1;
         while (exists(resolver, candidate, folder) && n < 1000) {
