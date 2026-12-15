@@ -102,6 +102,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         // Coming back from the "install unknown apps" switch finishes a waiting install.
         Updater.resumePending(this);
         checkForUpdate(false);
+        autoPasteOnce();
         Engine.updateQuietly(this);
         renderStorage();
     }
@@ -354,6 +355,36 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         lastHistorySize = -1;
         renderHistory();
         toast(getString(R.string.scheduled, Scheduler.describe(at)));
+    }
+
+    /**
+     * The widget's button. The clipboard is readable only with focus, which is why
+     * this waits for onResume instead of doing it when the tap arrives.
+     */
+    private void autoPasteOnce() {
+        if (getIntent() == null || !getIntent().getBooleanExtra(NazzelWidget.EXTRA_AUTO_PASTE, false)) return;
+        getIntent().removeExtra(NazzelWidget.EXTRA_AUTO_PASTE);
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null || !clipboard.hasPrimaryClip()) {
+            toast(getString(R.string.paste_empty));
+            return;
+        }
+        ClipData clip = clipboard.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) {
+            toast(getString(R.string.paste_empty));
+            return;
+        }
+        CharSequence text = clip.getItemAt(0).coerceToText(this);
+        if (text == null) return;
+        for (String token : text.toString().trim().split("\\s+")) {
+            String link = token.trim();
+            if (link.startsWith("http://") || link.startsWith("https://")) {
+                urlField.setText(link);
+                startDownload();
+                return;
+            }
+        }
+        toast(getString(R.string.paste_empty));
     }
 
     /** The same two actions the notification carries, so the screen and the shade agree. */

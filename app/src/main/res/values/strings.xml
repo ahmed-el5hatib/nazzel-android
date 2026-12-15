@@ -68,6 +68,9 @@
     <string name="menu">القائمة</string>
     <string name="nav_update">التحديث</string>
     <string name="nav_stats">إحصائيات</string>
+    <string name="widget_paste">لصق وتنزيل</string>
+    <string name="widget_open">افتح نزّل</string>
+    <string name="paste_empty">الحافظة فاضية — انسخ رابط الأول</string>
     <string name="stats_title">إحصائيات التنزيل</string>
     <string name="stats_today">النهاردة</string>
     <string name="stats_week">آخر 7 أيام</string>
