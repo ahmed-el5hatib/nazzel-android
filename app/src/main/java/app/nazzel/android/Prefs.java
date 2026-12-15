@@ -8,6 +8,7 @@ public final class Prefs {
 
     private static final String FILE = "nazzel-settings";
     private static final String WIFI_ONLY = "wifiOnly";
+    private static final String POSITION_PREFIX = "pos:";
 
     private Prefs() {}
 
@@ -22,5 +23,14 @@ public final class Prefs {
 
     public static void setWifiOnly(Context context, boolean value) {
         prefs(context).edit().putBoolean(WIFI_ONLY, value).apply();
+    }
+
+    /** Where the player stopped in this file, in milliseconds. */
+    public static long position(Context context, String uri) {
+        return prefs(context).getLong(POSITION_PREFIX + uri, 0L);
+    }
+
+    public static void setPosition(Context context, String uri, long millis) {
+        prefs(context).edit().putLong(POSITION_PREFIX + uri, Math.max(0L, millis)).apply();
     }
 }

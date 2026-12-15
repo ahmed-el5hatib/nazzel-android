@@ -345,7 +345,8 @@ public class MainActivity extends Activity {
         row.addView(meta);
 
         if (Job.DONE.equals(job.status) && job.fileUri != null && !job.fileUri.isEmpty()) {
-            row.setOnClickListener(view -> openSaved(job.fileUri));
+            row.setOnClickListener(view -> openSaved(job.fileUri,
+                    job.fileName == null || job.fileName.isEmpty() ? job.title : job.fileName));
         }
         return row;
     }
@@ -375,43 +376,25 @@ public class MainActivity extends Activity {
         return R.color.muted;
     }
 
-    private View historyRow(History.Item item) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.VERTICAL);
-        row.setBackgroundResource(R.drawable.bg_card);
-        int pad = dp(14);
-        row.setPadding(pad, pad, pad, pad);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.topMargin = dp(8);
-        row.setLayoutParams(params);
-
-        TextView name = new TextView(this);
-        name.setText(item.name);
-        name.setTextColor(getColor(R.color.text));
-        name.setTextSize(13.5f);
-        name.setMaxLines(2);
-        row.addView(name);
-
-        TextView meta = new TextView(this);
-        meta.setText(humanBytes(item.bytes) + " · " + clockAgo(item.at));
-        meta.setTextColor(getColor(R.color.muted));
-        meta.setTextSize(11.5f);
-        meta.setPadding(0, dp(4), 0, 0);
-        row.addView(meta);
-
-        row.setOnClickListener(view -> openSaved(item.uri));
-        return row;
-    }
-
-    private void openSaved(String uri) {
+    /** Video and audio open in the app's own player; anything else goes to whatever owns it. */
+    private void openSaved(String uri, String title) {
+        boolean playable = uri != null && (uri.contains(".mp4") || uri.contains(".mkv")
+                || uri.contains(".webm") || uri.contains(".m4a") || uri.contains(".mp3")
+                || uri.contains(".opus") || uri.contains(".ogg") || uri.contains(".flac"));
         try {
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(Uri.parse(uri), "*/*");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent intent;
+            if (playable) {
+                intent = new Intent(this, PlayerActivity.class);
+                intent.putExtra(PlayerActivity.EXTRA_URI, uri);
+                intent.putExtra(PlayerActivity.EXTRA_TITLE, title);
+            } else {
+                intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(Uri.parse(uri), "*/*");
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            }
             startActivity(intent);
         } catch (Exception e) {
-            toast("مفيش تطبيق يفتح الملف ده — افتحه من مجلد التنزيلات.");
+            toast("مفيش حاجة تقدر تفتح الملف ده — افتحه من مجلد التنزيلات.");
         }
     }
 
