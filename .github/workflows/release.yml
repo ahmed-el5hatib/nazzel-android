@@ -44,7 +44,10 @@ jobs:
           node scripts/sync-from-desktop.mjs || echo "brand sync skipped (needs the desktop checkout)"
 
       - name: Build the full APK (ffmpeg, arm64 + armeabi-v7a)
-        run: ./gradlew --no-daemon assembleRelease
+        run: |
+          java -version
+          free -m || true
+          ./gradlew --no-daemon --stacktrace assembleRelease
 
       - name: Name the artifact
         run: |
