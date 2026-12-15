@@ -31,7 +31,8 @@ jobs:
         run: sdkmanager "platforms;android-34" "build-tools;34.0.0" | tail -2
 
       - name: Sync the brand from the desktop repo
-        run: node scripts/sync-from-desktop.mjs || echo "brand sync skipped: it needs the desktop checkout"
+        run: |
+          node scripts/sync-from-desktop.mjs || echo "brand sync skipped (needs the desktop checkout)"
 
       - name: Build the full APK (ffmpeg, arm64 + armeabi-v7a)
         run: ./gradlew --no-daemon assembleRelease
