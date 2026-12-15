@@ -271,6 +271,24 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             drawer.closeDrawers();
             askBackup();
         });
+        findViewById(R.id.navClearHistory).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle(getString(R.string.history_clear_title))
+                    .setMessage(getString(R.string.history_clear_body))
+                    .setNegativeButton(getString(R.string.cancel), null)
+                    .setPositiveButton(getString(R.string.history_clear), (dialog, which) -> {
+                        int removed = store.clearFinished();
+                        lastHistorySize = -1;
+                        renderHistory();
+                        toast(getString(R.string.history_cleared) + " (" + removed + ")");
+                    })
+                    .show();
+        });
+        findViewById(R.id.navDevice).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            startActivity(new Intent(this, DeviceMediaActivity.class));
+        });
         findViewById(R.id.navWatch).setOnClickListener(view -> {
             drawer.closeDrawers();
             startActivity(new Intent(this, WatchActivity.class));
@@ -1236,6 +1254,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             labels.add(getString(R.string.action_rename));
             labels.add(getString(R.string.action_delete));
         }
+        labels.add(getString(R.string.action_forget));
         labels.add(getString(R.string.action_remove));
         new android.app.AlertDialog.Builder(this)
                 .setTitle(job.fileName == null || job.fileName.isEmpty() ? job.title : job.fileName)
@@ -1259,6 +1278,13 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                         askRename(job);
                     } else if (choice.equals(getString(R.string.action_delete))) {
                         askDelete(job);
+                    } else if (choice.equals(getString(R.string.action_forget))) {
+                        // The record goes, the file stays where it is.
+                        store.remove(job.id);
+                        Scheduler.armNext(this);
+                        lastHistorySize = -1;
+                        renderHistory();
+                        toast(getString(R.string.action_forgot));
                     } else {
                         store.remove(job.id);
                         Scheduler.armNext(this);

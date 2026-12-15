@@ -95,6 +95,27 @@ public final class JobStore {
         save();
     }
 
+    /**
+     * Removes the rows that are over: done, failed, cancelled. A queued or running job
+     * is work in progress, not history, and stays. Files are never touched here.
+     */
+    public synchronized int clearFinished() {
+        List<Job> kept = new java.util.ArrayList<>();
+        int removed = 0;
+        for (Job job : all()) {
+            boolean over = Job.DONE.equals(job.status) || Job.ERROR.equals(job.status)
+                    || Job.CANCELED.equals(job.status);
+            if (over) removed += 1;
+            else kept.add(job);
+        }
+        if (removed > 0) {
+            for (Job job : all()) {
+                if (!kept.contains(job)) remove(job.id);
+            }
+        }
+        return removed;
+    }
+
     public synchronized Job nextQueued() {
         for (int i = jobs.size() - 1; i >= 0; i -= 1) {
             Job job = jobs.get(i);
