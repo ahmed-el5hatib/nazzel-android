@@ -16,6 +16,7 @@ public final class Prefs {
     private static final String UPDATE_CHECKED_AT = "updateCheckedAt";
     private static final String ENGINE_UPDATED_AT = "engineUpdatedAt";
     private static final String ENGINE_STAMP = "engineStamp";
+    private static final String UPDATE_NOTIFIED = "updateNotified";
     private static final String SUBTITLE_LANGS = "subtitleLangs";
     private static final String LOCK = "lock";
     private static final String TRANSCRIPT = "transcript";
@@ -117,6 +118,15 @@ public final class Prefs {
 
     public static void setEngineStamp(Context context, String value) {
         prefs(context).edit().putString(ENGINE_STAMP, value).apply();
+    }
+
+    /** The version already announced by a notification, so it is announced once. */
+    public static String updateNotified(Context context) {
+        return prefs(context).getString(UPDATE_NOTIFIED, "");
+    }
+
+    public static void setUpdateNotified(Context context, String value) {
+        prefs(context).edit().putString(UPDATE_NOTIFIED, value).apply();
     }
 
     public static long engineUpdatedAt(Context context) {

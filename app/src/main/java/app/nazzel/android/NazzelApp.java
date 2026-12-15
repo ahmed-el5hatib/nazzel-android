@@ -20,6 +20,7 @@ public class NazzelApp extends Application {
         super.onCreate();
         catchCrashes();
         createChannel();
+        UpdateCheckReceiver.arm(this);
         Engine.noteInstalledFfmpeg(this);
         new Thread(() -> {
             try {

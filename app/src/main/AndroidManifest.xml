@@ -116,6 +116,10 @@
         </service>
 
         <receiver
+            android:name=".UpdateCheckReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".NazzelWidget"
             android:exported="false">
             <intent-filter>

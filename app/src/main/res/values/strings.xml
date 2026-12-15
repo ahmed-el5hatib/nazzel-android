@@ -98,6 +98,10 @@
     <string name="history_clear">امسح السجل كله</string>
     <string name="notif_play">شغّل</string>
     <string name="update_check">تحقق من التحديث</string>
+    <string name="channel_updates">تحديثات نزّل</string>
+    <string name="channel_updates_text">إشعار لما تنزل نسخة جديدة</string>
+    <string name="update_notif_title">نسخة جديدة %1$s من نزّل</string>
+    <string name="update_notif_text">إنت على %1$s — دوس تنزّلها</string>
     <string name="update_checking">بسأل عن آخر نسخة…</string>
     <string name="update_check_current">إنت على %1$s، وآخر نسخة %2$s — اتقرت من %3$s</string>
     <string name="update_check_failed">مش قادر أسأل: %1$s</string>
