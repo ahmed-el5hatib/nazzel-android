@@ -108,6 +108,9 @@
     <string name="update_check_current">إنت على %1$s، وآخر نسخة %2$s — اتقرت من %3$s</string>
     <string name="update_check_failed">مش قادر أسأل: %1$s</string>
     <string name="device_sort">ترتيب: %1$s</string>
+    <string name="device_tab_all">الكل</string>
+    <string name="device_tab_video">فيديو</string>
+    <string name="device_tab_audio">صوت</string>
     <string name="device_sort_newest">الأحدث</string>
     <string name="device_sort_name">الاسم</string>
     <string name="device_sort_size">الحجم</string>
