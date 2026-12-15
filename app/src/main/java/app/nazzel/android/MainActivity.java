@@ -24,6 +24,7 @@ import android.widget.Toast;
 
 import com.yausername.youtubedl_android.YoutubeDL;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -46,6 +47,9 @@ public class MainActivity extends Activity {
     private android.widget.CheckBox archiveCheck;
     private TextView clipboardChip;
     private JobStore store;
+    private androidx.drawerlayout.widget.DrawerLayout drawer;
+    /** Queue shows everything; the library shows only what is finished. */
+    private boolean libraryOnly = false;
     private Button openButton;
     private ProgressBar bar;
     private TextView statusView;
@@ -144,6 +148,15 @@ public class MainActivity extends Activity {
             }
         });
         store = JobStore.get(this);
+        drawer = findViewById(R.id.drawer);
+        findViewById(R.id.menuButton).setOnClickListener(view -> drawer.openDrawer(
+                androidx.core.view.GravityCompat.START));
+        findViewById(R.id.navQueue).setOnClickListener(view -> showScreen(false));
+        findViewById(R.id.navLibrary).setOnClickListener(view -> showScreen(true));
+        findViewById(R.id.navAbout).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            AboutDialog.show(this);
+        });
         historyList = findViewById(R.id.historyList);
 
         goButton.setOnClickListener(view -> startDownload());
@@ -154,6 +167,15 @@ public class MainActivity extends Activity {
         openButton.setOnClickListener(view ->
                 startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)));
         findViewById(R.id.about).setOnClickListener(view -> AboutDialog.show(this));
+    }
+
+    /** One drawer, two destinations that exist today, and About where it already was. */
+    private void showScreen(boolean library) {
+        libraryOnly = library;
+        lastHistorySize = -1;
+        drawer.closeDrawers();
+        renderHistory();
+        render();
     }
 
     private void startDownload() {
@@ -316,7 +338,10 @@ public class MainActivity extends Activity {
     }
 
     private void renderHistory() {
-        List<Job> jobs = store.all();
+        List<Job> jobs = new ArrayList<>();
+        for (Job job : store.all()) {
+            if (!libraryOnly || Job.DONE.equals(job.status)) jobs.add(job);
+        }
         if (jobs.size() == lastHistorySize) return;
         lastHistorySize = jobs.size();
         historyList.removeAllViews();

@@ -8,8 +8,8 @@ android {
         applicationId 'app.nazzel.android'
         minSdk 29
         targetSdk 34
-        versionCode 10
-        versionName '0.1.9'
+        versionCode 11
+        versionName '0.2.0'
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
     }
 
@@ -42,12 +42,21 @@ android {
     lint { abortOnError false }
 }
 
+configurations.all {
+    // kotlin-stdlib 1.8 absorbed the jdk7/jdk8 artifacts; keeping both duplicates classes.
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
 dependencies {
     implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
     // The full build merges best video + audio, which needs ffmpeg. It costs about
     // 35 MB per ABI, so -PwithFfmpeg=false still produces the small no-merge build
     // from the same source, for a phone that will not take the big APK.
     implementation 'androidx.annotation:annotation:1.7.1'
+    // The drawer: the app has outgrown one screen.
+    implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
+    implementation 'androidx.core:core:1.13.1'
 
     // The player: Media3/ExoPlayer, plus the session service that keeps audio
     // playing when he leaves the screen and puts controls in the notification.
