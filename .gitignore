@@ -1,0 +1,9 @@
+# Gradle and the Android build
+.gradle/
+build/
+app/build/
+local.properties
+.desktop-cache/
+
+# The release key: this repository is a personal build, and the key travels with it
+# on purpose. A store app would keep it out of the tree.

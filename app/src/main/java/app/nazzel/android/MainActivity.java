@@ -1,0 +1,317 @@
+package app.nazzel.android;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.yausername.youtubedl_android.YoutubeDL;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * One screen: a link, a button, what the download is doing, and what it has
+ * already saved. The desktop window's list and settings are the reference; on a
+ * phone the same pieces are stacked instead of spread across a window.
+ */
+public class MainActivity extends Activity {
+
+    private EditText urlField;
+    private Button goButton;
+    private Button pasteButton;
+    private Button cancelButton;
+    private Button updateButton;
+    private Button openButton;
+    private ProgressBar bar;
+    private TextView statusView;
+    private TextView logView;
+    private TextView engineView;
+    private TextView historyEmpty;
+    private LinearLayout historyList;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int lastRenderedStatus = -1;
+    private int lastHistorySize = -1;
+
+    private final Runnable tick = new Runnable() {
+        @Override
+        public void run() {
+            render();
+            handler.postDelayed(this, 400);
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+        bind();
+        askForNotifications();
+        renderEngine();
+        renderHistory();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        handler.post(tick);
+    }
+
+    @Override
+    protected void onPause() {
+        handler.removeCallbacks(tick);
+        super.onPause();
+    }
+
+    private void bind() {
+        urlField = findViewById(R.id.url);
+        goButton = findViewById(R.id.go);
+        pasteButton = findViewById(R.id.paste);
+        cancelButton = findViewById(R.id.cancel);
+        updateButton = findViewById(R.id.updateTools);
+        openButton = findViewById(R.id.openDownloads);
+        bar = findViewById(R.id.bar);
+        statusView = findViewById(R.id.status);
+        logView = findViewById(R.id.log);
+        engineView = findViewById(R.id.engineLine);
+        historyEmpty = findViewById(R.id.historyEmpty);
+        historyList = findViewById(R.id.historyList);
+
+        goButton.setOnClickListener(view -> startDownload());
+        pasteButton.setOnClickListener(view -> pasteLink());
+        cancelButton.setOnClickListener(view -> cancelDownload());
+        updateButton.setOnClickListener(view -> updateEngine());
+        openButton.setOnClickListener(view ->
+                startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)));
+        findViewById(R.id.about).setOnClickListener(view -> AboutDialog.show(this));
+    }
+
+    private void startDownload() {
+        String url = urlField.getText().toString().trim();
+        if (url.isEmpty()) {
+            toast(getString(R.string.no_url));
+            return;
+        }
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            toast("الرابط لازم يبدأ بـ http أو https");
+            return;
+        }
+        Intent intent = new Intent(this, DownloadService.class);
+        intent.setAction(DownloadService.ACTION_START);
+        intent.putExtra(DownloadService.EXTRA_URL, url);
+        startForegroundService(intent);
+        render();
+    }
+
+    private void cancelDownload() {
+        Intent intent = new Intent(this, DownloadService.class);
+        intent.setAction(DownloadService.ACTION_CANCEL);
+        startService(intent);
+    }
+
+    private void pasteLink() {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null || !clipboard.hasPrimaryClip()) {
+            toast("الحافظة فاضية");
+            return;
+        }
+        ClipData clip = clipboard.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return;
+        CharSequence text = clip.getItemAt(0).coerceToText(this);
+        if (text != null) urlField.setText(text.toString().trim());
+    }
+
+    private void updateEngine() {
+        updateButton.setEnabled(false);
+        engineView.setText(getString(R.string.engine_updating));
+        new Thread(() -> {
+            String message;
+            try {
+                Engine.ensureReady(this);
+                YoutubeDL.UpdateStatus status =
+                        YoutubeDL.getInstance().updateYoutubeDL(this, YoutubeDL.UpdateChannel._STABLE);
+                String version = YoutubeDL.getInstance().versionName(this);
+                Engine.setVersion(version);
+                message = (status == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE
+                        ? "yt-dlp محدّث بالفعل"
+                        : getString(R.string.engine_updated))
+                        + " — الإصدار: " + (version == null ? "?" : version);
+            } catch (Throwable t) {
+                message = "التحديث فشل: " + (t.getMessage() == null ? t.toString() : t.getMessage());
+            }
+            String finalMessage = message;
+            runOnUiThread(() -> {
+                updateButton.setEnabled(true);
+                toast(finalMessage);
+                renderEngine();
+            });
+        }, "nazzel-engine-update").start();
+    }
+
+    private void render() {
+        int status = State.status;
+        float percent = State.percent;
+
+        boolean running = status == State.RUNNING;
+        cancelButton.setVisibility(running ? View.VISIBLE : View.GONE);
+        goButton.setEnabled(!running);
+        goButton.setAlpha(running ? 0.5f : 1f);
+
+        if (running) {
+            if (percent >= 0) {
+                bar.setIndeterminate(false);
+                bar.setProgress((int) Math.max(0, Math.min(100, percent)));
+            } else {
+                bar.setIndeterminate(true);
+            }
+        } else {
+            bar.setIndeterminate(false);
+            bar.setProgress(status == State.DONE ? 100 : 0);
+        }
+
+        String line = State.message == null ? "" : State.message;
+        if (running && percent >= 0) {
+            line = String.format(Locale.US, "%s %.1f%%", line, percent);
+            if (State.etaSeconds > 0) line += " · " + getString(R.string.eta, clock(State.etaSeconds));
+        }
+        if (status == State.IDLE) line = getString(R.string.status_idle);
+        statusView.setText(line);
+
+        List<String> tail = State.logTail(6);
+        logView.setText(String.join("\n", tail));
+
+        if (status != lastRenderedStatus) {
+            lastRenderedStatus = status;
+            if (status == State.DONE || status == State.ERROR) renderHistory();
+        }
+    }
+
+    private void renderEngine() {
+        new Thread(() -> {
+            String text;
+            try {
+                Engine.ensureReady(this);
+                String version = Engine.version() == null ? "?" : Engine.version();
+                text = Engine.hasFfmpeg()
+                        ? getString(R.string.engine_ready, version)
+                        : getString(R.string.engine_no_ffmpeg, version);
+            } catch (Throwable t) {
+                text = getString(R.string.engine_missing,
+                        t.getMessage() == null ? t.toString() : t.getMessage());
+            }
+            String finalText = text;
+            runOnUiThread(() -> engineView.setText(finalText));
+        }, "nazzel-engine-line").start();
+    }
+
+    private void renderHistory() {
+        List<History.Item> items = History.list(this);
+        if (items.size() == lastHistorySize) return;
+        lastHistorySize = items.size();
+        historyList.removeAllViews();
+        historyEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
+        for (History.Item item : items) {
+            historyList.addView(historyRow(item));
+        }
+    }
+
+    private View historyRow(History.Item item) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setBackgroundResource(R.drawable.bg_card);
+        int pad = dp(14);
+        row.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(8);
+        row.setLayoutParams(params);
+
+        TextView name = new TextView(this);
+        name.setText(item.name);
+        name.setTextColor(getColor(R.color.text));
+        name.setTextSize(13.5f);
+        name.setMaxLines(2);
+        row.addView(name);
+
+        TextView meta = new TextView(this);
+        meta.setText(humanBytes(item.bytes) + " · " + clockAgo(item.at));
+        meta.setTextColor(getColor(R.color.muted));
+        meta.setTextSize(11.5f);
+        meta.setPadding(0, dp(4), 0, 0);
+        row.addView(meta);
+
+        row.setOnClickListener(view -> openSaved(item.uri));
+        return row;
+    }
+
+    private void openSaved(String uri) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(Uri.parse(uri), "*/*");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception e) {
+            toast("مفيش تطبيق يفتح الملف ده — افتحه من مجلد التنزيلات.");
+        }
+    }
+
+    private void askForNotifications() {
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 10);
+        }
+    }
+
+    private void toast(String message) {
+        Toast toast = Toast.makeText(this, message, Toast.LENGTH_LONG);
+        toast.setGravity(Gravity.BOTTOM, 0, dp(48));
+        toast.show();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private static String clock(long seconds) {
+        if (seconds < 60) return seconds + " ث";
+        long minutes = seconds / 60;
+        if (minutes < 60) return minutes + " د";
+        return (minutes / 60) + " س " + (minutes % 60) + " د";
+    }
+
+    private static String clockAgo(long at) {
+        long minutes = Math.max(0, (System.currentTimeMillis() - at) / 60000);
+        if (minutes < 1) return "دلوقتي";
+        if (minutes < 60) return "من " + minutes + " دقيقة";
+        long hours = minutes / 60;
+        if (hours < 24) return "من " + hours + " ساعة";
+        return "من " + (hours / 24) + " يوم";
+    }
+
+    private static String humanBytes(long bytes) {
+        if (bytes < 1024) return bytes + " B";
+        double kb = bytes / 1024.0;
+        if (kb < 1024) return String.format(Locale.US, "%.0f KB", kb);
+        double mb = kb / 1024.0;
+        if (mb < 1024) return String.format(Locale.US, "%.1f MB", mb);
+        return String.format(Locale.US, "%.2f GB", mb / 1024.0);
+    }
+}

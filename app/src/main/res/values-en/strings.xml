@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nazzel</string>
+    <string name="tagline">Download manager — Android build</string>
+    <string name="url_hint">Paste a video or file link</string>
+    <string name="download">Download</string>
+    <string name="cancel">Cancel</string>
+    <string name="paste">Paste</string>
+    <string name="status_idle">Ready</string>
+    <string name="status_preparing">Preparing the tools…</string>
+    <string name="status_starting">Starting the download…</string>
+    <string name="status_running">Downloading</string>
+    <string name="status_publishing">Saving into Downloads…</string>
+    <string name="status_done">Done</string>
+    <string name="status_failed">Failed</string>
+    <string name="status_canceled">Canceled</string>
+    <string name="no_url">Paste a link first</string>
+    <string name="update_engine">Update yt-dlp</string>
+    <string name="open_downloads">Open the downloads folder</string>
+    <string name="history_title">Recent downloads</string>
+    <string name="history_empty">Nothing downloaded yet</string>
+    <string name="engine_checking">Checking the tools…</string>
+    <string name="engine_ready">yt-dlp %1$s · ffmpeg ready</string>
+    <string name="engine_no_ffmpeg">yt-dlp %1$s · ffmpeg missing</string>
+    <string name="engine_missing">Tools not ready: %1$s</string>
+    <string name="channel_name">Downloads</string>
+    <string name="notif_starting">Starting the download</string>
+    <string name="notif_done">Download finished</string>
+    <string name="notif_done_text">%1$s — tap to open Downloads</string>
+    <string name="notif_failed">Download failed</string>
+    <string name="engine_updating">Updating yt-dlp…</string>
+    <string name="engine_updated">yt-dlp updated</string>
+    <string name="eta">%1$s left</string>
+    <string name="one_file">one file</string>
+    <string name="files">%1$d files</string>
+    <string name="about">About Nazzel</string>
+    <string name="about_body">A download manager for desktop and phone. Any file type over HTTP, plus YouTube and other video sites through yt-dlp.</string>
+    <string name="about_version">Version</string>
+    <string name="about_license">License</string>
+    <string name="about_engine">Video engine</string>
+    <string name="about_built_with">Built with</string>
+    <string name="about_by">Built by</string>
+    <string name="about_by_name">Ahmed El-khatib</string>
+    <string name="close">Close</string>
+</resources>

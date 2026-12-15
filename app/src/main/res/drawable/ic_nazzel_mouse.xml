@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The desktop app's mouse, from assets/brand/nazzel-icon.svg, kept as a vector.
+     Regenerate from that file if it changes; scripts/sync-from-desktop.mjs reports the drift. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+
+    <path android:pathData="M180,0 H844 A180,180 0 0 1 1024,180 V844 A180,180 0 0 1 844,1024 H180 A180,180 0 0 1 0,844 V180 A180,180 0 0 1 180,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="102"
+                android:startY="0"
+                android:endX="921"
+                android:endY="1024">
+                <item android:offset="0" android:color="#1AD39A" />
+                <item android:offset="1" android:color="#06805C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- the arrow -->
+    <path android:fillColor="#FFFFFF" android:pathData="M438,92 H586 A6,6 0 0 1 592,98 V282 H438 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M298,282 H726 L512,500 Z" />
+
+    <!-- the head, ears and body -->
+    <path android:fillColor="#0B1220" android:pathData="M202,606 A104,104 0 1 1 410,606 A104,104 0 1 1 202,606 Z" />
+    <path android:fillColor="#0B1220" android:pathData="M614,606 A104,104 0 1 1 822,606 A104,104 0 1 1 614,606 Z" />
+    <path android:fillColor="#0B1220" android:pathData="M336,798 Q336,668 456,668 Q512,676 568,668 Q688,668 688,798 C710,806.28 656,822 610,868 Q598,902 504,902 Q426,902 414,868 C368,822 314,806.28 336,798 Z" />
+
+    <!-- eyes and nose -->
+    <path android:fillColor="#8DECC9" android:pathData="M401,784 A35,35 0 1 1 471,784 A35,35 0 1 1 401,784 Z" />
+    <path android:fillColor="#8DECC9" android:pathData="M553,784 A35,35 0 1 1 623,784 A35,35 0 1 1 553,784 Z" />
+    <path android:fillColor="#8DECC9" android:pathData="M484,856 A28,28 0 1 1 540,856 A28,28 0 1 1 484,856 Z" />
+
+    <!-- whiskers -->
+    <path android:pathData="M406,838 L318,820" android:strokeColor="#8DECC9" android:strokeWidth="16" android:strokeLineCap="round" />
+    <path android:pathData="M406,866 L324,876" android:strokeColor="#8DECC9" android:strokeWidth="16" android:strokeLineCap="round" />
+    <path android:pathData="M618,838 L706,820" android:strokeColor="#8DECC9" android:strokeWidth="16" android:strokeLineCap="round" />
+    <path android:pathData="M618,866 L700,876" android:strokeColor="#8DECC9" android:strokeWidth="16" android:strokeLineCap="round" />
+</vector>

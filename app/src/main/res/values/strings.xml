@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">نزّل</string>
+    <string name="tagline">مدير التنزيل — نسخة أندرويد</string>
+    <string name="url_hint">الصق رابط فيديو أو ملف</string>
+    <string name="download">تنزيل</string>
+    <string name="cancel">إلغاء</string>
+    <string name="paste">لصق</string>
+    <string name="status_idle">جاهز</string>
+    <string name="status_preparing">بجهّز الأدوات…</string>
+    <string name="status_starting">ببدأ التنزيل…</string>
+    <string name="status_running">بينزّل</string>
+    <string name="status_publishing">بحفظ الملف في التنزيلات…</string>
+    <string name="status_done">خلص</string>
+    <string name="status_failed">فشل</string>
+    <string name="status_canceled">اتلغى</string>
+    <string name="no_url">الصق رابط الأول</string>
+    <string name="update_engine">حدّث yt-dlp</string>
+    <string name="open_downloads">افتح مجلد التنزيلات</string>
+    <string name="history_title">آخر التنزيلات</string>
+    <string name="history_empty">لسه مفيش تنزيلات</string>
+    <string name="engine_checking">بختبر الأدوات…</string>
+    <string name="engine_ready">yt-dlp %1$s · ffmpeg جاهز</string>
+    <string name="engine_no_ffmpeg">yt-dlp %1$s · ffmpeg مش جاهز</string>
+    <string name="engine_missing">الأدوات مش جاهزة: %1$s</string>
+    <string name="channel_name">التنزيلات</string>
+    <string name="notif_starting">ببدأ التنزيل</string>
+    <string name="notif_done">التنزيل خلص</string>
+    <string name="notif_done_text">%1$s — دوس تفتح التنزيلات</string>
+    <string name="notif_failed">التنزيل فشل</string>
+    <string name="engine_updating">بحدّث yt-dlp…</string>
+    <string name="engine_updated">yt-dlp اتحدّث</string>
+    <string name="eta">فاضل %1$s</string>
+    <string name="one_file">ملف واحد</string>
+    <string name="files">%1$d ملفات</string>
+    <string name="about">عن نزّل</string>
+    <string name="about_body">برنامج تنزيل للكمبيوتر والموبايل. أي نوع ملفات عبر HTTP، وكمان يوتيوب وباقي مواقع الفيديو عن طريق yt-dlp.</string>
+    <string name="about_version">الإصدار</string>
+    <string name="about_license">الرخصة</string>
+    <string name="about_engine">محرك الفيديو</string>
+    <string name="about_built_with">مبني بـ</string>
+    <string name="about_by">عامله</string>
+    <string name="about_by_name">أحمد الخطيب</string>
+    <string name="close">اقفل</string>
+</resources>
