@@ -263,6 +263,10 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         archiveCheck = findViewById(R.id.archive);
         archiveCheck.setChecked(Prefs.playlistArchive(this));
         archiveCheck.setOnCheckedChangeListener((button, checked) -> Prefs.setPlaylistArchive(this, checked));
+        android.widget.CheckBox chargingCheck = findViewById(R.id.charging);
+        chargingCheck.setChecked(Prefs.chargingOnly(this));
+        chargingCheck.setOnCheckedChangeListener(
+                (button, checked) -> Prefs.setChargingOnly(this, checked));
         wifiCheck.setChecked(Prefs.wifiOnly(this));
         wifiCheck.setOnCheckedChangeListener((button, checked) -> Prefs.setWifiOnly(this, checked));
         clipboardChip.setOnClickListener(view -> {

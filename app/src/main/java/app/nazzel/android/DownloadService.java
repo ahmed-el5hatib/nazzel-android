@@ -78,6 +78,8 @@ public class DownloadService extends Service {
         notifications = getSystemService(NotificationManager.class);
         store = JobStore.get(this);
         watchWifi();
+        registerReceiver(powerReceiver, new android.content.IntentFilter(
+                android.content.Intent.ACTION_POWER_CONNECTED));
     }
 
     @Override
@@ -145,6 +147,11 @@ public class DownloadService extends Service {
     @Override
     public void onDestroy() {
         try {
+            unregisterReceiver(powerReceiver);
+        } catch (Throwable ignored) {
+            // Not registered, or already gone.
+        }
+        try {
             YoutubeDL.getInstance().destroyProcessById(processId());
         } catch (Throwable ignored) {
         }
@@ -163,11 +170,41 @@ public class DownloadService extends Service {
         worker.start();
     }
 
+    /** True when the phone is on a charger, which is the only thing this asks. */
+    private boolean charging() {
+        try {
+            android.content.Intent battery = registerReceiver(null,
+                    new android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED));
+            if (battery == null) return true;
+            int status = battery.getIntExtra(android.os.BatteryManager.EXTRA_STATUS, -1);
+            return status == android.os.BatteryManager.BATTERY_STATUS_CHARGING
+                    || status == android.os.BatteryManager.BATTERY_STATUS_FULL;
+        } catch (Throwable t) {
+            return true;
+        }
+    }
+
+    private final android.content.BroadcastReceiver powerReceiver = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(android.content.Context context, android.content.Intent intent) {
+            if (Prefs.chargingOnly(DownloadService.this) && store != null && store.hasActive()) {
+                ensureWorker();
+            }
+        }
+    };
+
     private void loop() {
         try {
             while (!paused && !canceled) {
                 Job job = store.nextQueued();
                 if (job == null) break;
+                if (Prefs.chargingOnly(this) && !charging()) {
+                    // A condition he set, not a failure: it waits, and the charger being
+                    // plugged in wakes it up again.
+                    State.log("مستني الشاحن — التنزيل واقف.");
+                    notifyProgress(getString(R.string.waiting_power), -1, "", false);
+                    break;
+                }
                 if (Prefs.wifiOnly(this) && !onWifi()) {
                     // He asked for Wi-Fi only: the job waits, it is not failed and not
                     // quietly downloaded over his data. The callback below wakes us.

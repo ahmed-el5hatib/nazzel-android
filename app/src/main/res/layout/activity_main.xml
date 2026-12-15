@@ -214,6 +214,17 @@
                 android:paddingEnd="10dp" />
 
             <CheckBox
+                android:id="@+id/charging"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:buttonTint="@color/accent"
+                android:fontFamily="@font/cairo"
+                android:text="@string/charging_only"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <CheckBox
                 android:id="@+id/wifi"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

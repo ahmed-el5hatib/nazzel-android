@@ -17,6 +17,7 @@ public final class Prefs {
     private static final String ENGINE_UPDATED_AT = "engineUpdatedAt";
     private static final String ENGINE_STAMP = "engineStamp";
     private static final String UPDATE_NOTIFIED = "updateNotified";
+    private static final String CHARGING_ONLY = "chargingOnly";
     private static final String SUBTITLE_LANGS = "subtitleLangs";
     private static final String LOCK = "lock";
     private static final String TRANSCRIPT = "transcript";
@@ -37,6 +38,15 @@ public final class Prefs {
     }
 
     /** A finished playlist becomes one zip named after it, the way the desktop switch does. */
+    /** Wait for the charger as well as the network, when he asks for it. */
+    public static boolean chargingOnly(Context context) {
+        return prefs(context).getBoolean(CHARGING_ONLY, false);
+    }
+
+    public static void setChargingOnly(Context context, boolean value) {
+        prefs(context).edit().putBoolean(CHARGING_ONLY, value).apply();
+    }
+
     public static boolean playlistArchive(Context context) {
         return prefs(context).getBoolean(PLAYLIST_ARCHIVE, false);
     }
