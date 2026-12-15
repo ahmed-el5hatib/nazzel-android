@@ -40,7 +40,9 @@ public class MainActivity extends Activity {
     private Button cancelButton;
     private Button pauseButton;
     private Button updateButton;
-    private android.widget.CheckBox audioCheck;
+    private android.widget.CheckBox wifiCheck;
+    private android.widget.Spinner qualitySpinner;
+    private TextView clipboardChip;
     private JobStore store;
     private Button openButton;
     private ProgressBar bar;
@@ -72,10 +74,35 @@ public class MainActivity extends Activity {
         renderHistory();
     }
 
+    private String lastClipboard;
+
     @Override
     protected void onResume() {
         super.onResume();
         handler.post(tick);
+        offerClipboard();
+    }
+
+    /**
+     * Android 10 and later let only the app with focus read the clipboard, so a
+     * background watcher is not possible and pretending otherwise would be a lie.
+     * What is possible is this: when the window comes forward, a link he just
+     * copied is offered in one tap. Nothing is queued without that tap, the same
+     * rule the desktop watcher follows.
+     */
+    private void offerClipboard() {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null || !clipboard.hasPrimaryClip()) return;
+        ClipData clip = clipboard.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) return;
+        CharSequence text = clip.getItemAt(0).coerceToText(this);
+        if (text == null) return;
+        String link = text.toString().trim();
+        if (!link.startsWith("http://") && !link.startsWith("https://")) return;
+        if (link.equals(urlField.getText().toString().trim())) return;
+        lastClipboard = link;
+        clipboardChip.setText(getString(R.string.clipboard_found));
+        clipboardChip.setVisibility(View.VISIBLE);
     }
 
     @Override
@@ -97,7 +124,19 @@ public class MainActivity extends Activity {
         engineView = findViewById(R.id.engineLine);
         historyEmpty = findViewById(R.id.historyEmpty);
         pauseButton = findViewById(R.id.pause);
-        audioCheck = findViewById(R.id.audio);
+        wifiCheck = findViewById(R.id.wifi);
+        qualitySpinner = findViewById(R.id.quality);
+        clipboardChip = findViewById(R.id.clipboardChip);
+        qualitySpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.quality_names)));
+        wifiCheck.setChecked(Prefs.wifiOnly(this));
+        wifiCheck.setOnCheckedChangeListener((button, checked) -> Prefs.setWifiOnly(this, checked));
+        clipboardChip.setOnClickListener(view -> {
+            String link = lastClipboard;
+            if (link != null) {
+                urlField.setText(link);
+                clipboardChip.setVisibility(View.GONE);
+            }
+        });
         store = JobStore.get(this);
         historyList = findViewById(R.id.historyList);
 
@@ -124,7 +163,7 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(this, DownloadService.class);
         intent.setAction(DownloadService.ACTION_START);
         intent.putExtra(DownloadService.EXTRA_URL, url);
-        intent.putExtra(DownloadService.EXTRA_MODE, audioCheck.isChecked() ? "audio" : "video");
+        intent.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
         startForegroundService(intent);
         render();
     }
@@ -152,6 +191,17 @@ public class MainActivity extends Activity {
     private Job pausedJob() {
         for (Job job : store.all()) if (Job.PAUSED.equals(job.status)) return job;
         return null;
+    }
+
+    /** The spinner's position is the quality the job is asked for. */
+    private String qualityValue() {
+        switch (qualitySpinner.getSelectedItemPosition()) {
+            case 1: return "1080";
+            case 2: return "720";
+            case 3: return "480";
+            case 4: return "audio";
+            default: return "best";
+        }
     }
 
     private void cancelDownload() {
@@ -369,6 +419,31 @@ public class MainActivity extends Activity {
         if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 10);
+        }
+    }
+
+    /** Spinner rows in his typeface and his ink, in the dropdown and in the closed state. */
+    private final class QualityAdapter extends android.widget.ArrayAdapter<String> {
+        QualityAdapter(String[] values) {
+            super(MainActivity.this, android.R.layout.simple_spinner_item, values);
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        }
+
+        private TextView paint(TextView view) {
+            view.setTextColor(getColor(R.color.text));
+            view.setTextSize(13.5f);
+            view.setTypeface(android.graphics.Typeface.createFromAsset(getAssets(), "fonts/cairo.ttf"));
+            return view;
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            return paint((TextView) super.getView(position, convertView, parent));
+        }
+
+        @Override
+        public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            return paint((TextView) super.getDropDownView(position, convertView, parent));
         }
     }
 

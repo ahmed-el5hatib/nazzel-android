@@ -47,4 +47,15 @@
     <string name="status_paused">Paused</string>
     <string name="queue_title">Queue</string>
     <string name="audio_only">Audio only (MP3)</string>
+    <string name="quality_label">Quality</string>
+    <string name="wifi_only">Wi-Fi only</string>
+    <string name="waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="clipboard_found">You copied a link — put it in the field?</string>
+    <string-array name="quality_names">
+        <item>Best</item>
+        <item>1080p</item>
+        <item>720p</item>
+        <item>480p</item>
+        <item>Audio only (MP3)</item>
+    </string-array>
 </resources>

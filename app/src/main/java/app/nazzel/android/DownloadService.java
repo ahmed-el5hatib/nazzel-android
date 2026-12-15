@@ -6,6 +6,10 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.net.Uri;
 import android.os.IBinder;
 import android.util.Log;
@@ -40,7 +44,7 @@ public class DownloadService extends Service {
     public static final String ACTION_RESUME = "app.nazzel.android.action.RESUME";
     public static final String ACTION_CANCEL = "app.nazzel.android.action.CANCEL";
     public static final String EXTRA_URL = "app.nazzel.android.extra.URL";
-    public static final String EXTRA_MODE = "app.nazzel.android.extra.MODE";
+    public static final String EXTRA_QUALITY = "app.nazzel.android.extra.QUALITY";
 
     private static final int PROGRESS_NOTIFICATION = 1001;
     private static final int RESULT_NOTIFICATION = 1002;
@@ -53,6 +57,8 @@ public class DownloadService extends Service {
     private volatile boolean canceled;
     private volatile String currentId;
     private volatile long lastNotifyAt;
+    private ConnectivityManager connectivity;
+    private ConnectivityManager.NetworkCallback wifiCallback;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -64,6 +70,7 @@ public class DownloadService extends Service {
         super.onCreate();
         notifications = getSystemService(NotificationManager.class);
         store = JobStore.get(this);
+        watchWifi();
     }
 
     @Override
@@ -87,8 +94,8 @@ public class DownloadService extends Service {
         String url = intent.getStringExtra(EXTRA_URL);
         if (url != null && !url.trim().isEmpty()) {
             Job job = new Job("job-" + System.currentTimeMillis(), url.trim());
-            String mode = intent.getStringExtra(EXTRA_MODE);
-            job.mode = "audio".equals(mode) ? "audio" : "video";
+            String quality = intent.getStringExtra(EXTRA_QUALITY);
+            job.quality = quality == null || quality.isEmpty() ? "best" : quality;
             store.add(job);
             State.log("اتضاف للطابور: " + url.trim());
         }
@@ -124,6 +131,13 @@ public class DownloadService extends Service {
             while (!paused && !canceled) {
                 Job job = store.nextQueued();
                 if (job == null) break;
+                if (Prefs.wifiOnly(this) && !onWifi()) {
+                    // He asked for Wi-Fi only: the job waits, it is not failed and not
+                    // quietly downloaded over his data. The callback below wakes us.
+                    State.log("واي فاي مش متاح — التنزيل مستني.");
+                    notifyProgress(getString(R.string.waiting_wifi), -1, "", false);
+                    break;
+                }
                 runJob(job);
             }
         } finally {
@@ -311,19 +325,25 @@ public class DownloadService extends Service {
         request.addOption("--newline");
         request.addOption("-c");
         request.addOption("-N", "4");
-        if ("audio".equals(job.mode)) {
+        String quality = job.quality == null ? "best" : job.quality;
+        if ("audio".equals(quality)) {
             request.addOption("-x");
             request.addOption("--audio-format", "mp3");
             request.addOption("--audio-quality", "0");
+            return request;
         }
+        String cap = "";
+        if ("1080".equals(quality)) cap = "[height<=1080]";
+        else if ("720".equals(quality)) cap = "[height<=720]";
+        else if ("480".equals(quality)) cap = "[height<=480]";
         if (merge) {
-            request.addOption("-f", "bv*+ba/b[ext=mp4]/b/best");
+            request.addOption("-f", "bv*" + cap + "+ba/b" + cap + "/b/best");
             request.addOption("--merge-output-format", "mp4");
             if (Engine.ffmpegNeedsPath()) {
                 request.addOption("--ffmpeg-location", Engine.ffmpegBinary(this).getAbsolutePath());
             }
         } else {
-            request.addOption("-f", "b[ext=mp4]/b/best");
+            request.addOption("-f", "b" + cap + "[ext=mp4]/b" + cap + "/b/best");
         }
         return request;
     }
@@ -362,6 +382,39 @@ public class DownloadService extends Service {
             return "مفيش مساحة كفاية على الجهاز.";
         }
         return message;
+    }
+
+    /** True when the phone is on Wi-Fi or Ethernet, the connections that do not cost data. */
+    private boolean onWifi() {
+        if (connectivity == null) connectivity = getSystemService(ConnectivityManager.class);
+        if (connectivity == null) return true;
+        Network active = connectivity.getActiveNetwork();
+        if (active == null) return false;
+        NetworkCapabilities caps = connectivity.getNetworkCapabilities(active);
+        if (caps == null) return false;
+        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET);
+    }
+
+    /** Wake the queue when Wi-Fi comes back, so a waiting job does not need a tap. */
+    private void watchWifi() {
+        connectivity = getSystemService(ConnectivityManager.class);
+        if (connectivity == null) return;
+        NetworkRequest request = new NetworkRequest.Builder()
+                .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)
+                .build();
+        wifiCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onAvailable(Network network) {
+                if (!Prefs.wifiOnly(DownloadService.this)) return;
+                if (store != null && store.hasActive()) ensureWorker();
+            }
+        };
+        try {
+            connectivity.registerNetworkCallback(request, wifiCallback);
+        } catch (Throwable t) {
+            Log.w(TAG, "wifi callback: " + t.getMessage());
+        }
     }
 
     private Map<String, Long> snapshot(File dir) {

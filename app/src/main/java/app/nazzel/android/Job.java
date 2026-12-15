@@ -30,7 +30,8 @@ public final class Job {
     public long bytes;
     public String error;
     public long createdAt = System.currentTimeMillis();
-    public String mode = "video";
+    /** best, 1080, 720, 480 or audio. One choice for the whole job. */
+    public String quality = "best";
 
     public Job(String id, String url) {
         this.id = id;
@@ -55,7 +56,7 @@ public final class Job {
         json.put("bytes", bytes);
         json.put("error", error == null ? "" : error);
         json.put("at", createdAt);
-        json.put("mode", mode);
+        json.put("quality", quality);
         return json;
     }
 
@@ -70,7 +71,7 @@ public final class Job {
         job.bytes = json.optLong("bytes", 0);
         job.error = json.optString("error", "");
         job.createdAt = json.optLong("at", System.currentTimeMillis());
-        job.mode = json.optString("mode", "video");
+        job.quality = json.optString("quality", "best");
         return job;
     }
 }

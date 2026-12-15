@@ -42,6 +42,19 @@
             android:textColor="@color/muted"
             android:textSize="12sp" />
 
+        <TextView
+            android:id="@+id/clipboardChip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card"
+            android:fontFamily="@font/cairo"
+            android:padding="12dp"
+            android:text="@string/clipboard_found"
+            android:textColor="@color/accent"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <EditText
             android:id="@+id/url"
             android:layout_width="match_parent"
@@ -119,16 +132,42 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <CheckBox
-            android:id="@+id/audio"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:buttonTint="@color/accent"
-            android:fontFamily="@font/cairo"
-            android:text="@string/audio_only"
-            android:textColor="@color/muted"
-            android:textSize="13sp" />
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/cairo"
+                android:text="@string/quality_label"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/quality"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_ghost"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp" />
+
+            <CheckBox
+                android:id="@+id/wifi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:buttonTint="@color/accent"
+                android:fontFamily="@font/cairo"
+                android:text="@string/wifi_only"
+                android:textColor="@color/muted"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <ProgressBar
             android:id="@+id/bar"
