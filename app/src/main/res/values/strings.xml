@@ -67,6 +67,12 @@
     <string name="nav_library">المكتبة</string>
     <string name="menu">القائمة</string>
     <string name="nav_update">التحديث</string>
+    <string name="nav_stats">إحصائيات</string>
+    <string name="stats_title">إحصائيات التنزيل</string>
+    <string name="stats_today">النهاردة</string>
+    <string name="stats_week">آخر 7 أيام</string>
+    <string name="stats_total">من الأول</string>
+    <string name="stats_line">%1$d ملف · %2$s</string>
     <string name="nav_lock">قفل بالبصمة: %1$s</string>
     <string name="lock_on">شغال</string>
     <string name="lock_off">مقفول</string>

@@ -222,6 +222,10 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 androidx.core.view.GravityCompat.START));
         findViewById(R.id.navQueue).setOnClickListener(view -> showScreen(false));
         findViewById(R.id.navLibrary).setOnClickListener(view -> showScreen(true));
+        findViewById(R.id.navStats).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            showStats();
+        });
         lockRow = findViewById(R.id.navLock);
         paintLockRow();
         lockRow.setOnClickListener(view -> toggleLock());
@@ -706,6 +710,22 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         long total = 0L;
         for (java.io.File child : children) total += sizeOf(child);
         return total;
+    }
+
+    /** Counted as files land, so the numbers survive the queue being trimmed. */
+    private void showStats() {
+        Stats.Summary stats = Stats.summary(this);
+        String body = getString(R.string.stats_today) + ": "
+                + getString(R.string.stats_line, (int) stats.todayFiles, humanBytes(stats.todayBytes)) + "\n"
+                + getString(R.string.stats_week) + ": "
+                + getString(R.string.stats_line, (int) stats.weekFiles, humanBytes(stats.weekBytes)) + "\n"
+                + getString(R.string.stats_total) + ": "
+                + getString(R.string.stats_line, (int) stats.totalFiles, humanBytes(stats.totalBytes));
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.stats_title))
+                .setMessage(body)
+                .setPositiveButton(getString(R.string.close), null)
+                .show();
     }
 
     /**

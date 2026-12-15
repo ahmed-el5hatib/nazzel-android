@@ -288,6 +288,7 @@ public class DownloadService extends Service {
             for (File file : produced) {
                 Uri uri = MediaPublisher.publish(this, file, folder);
                 History.add(this, file.getName(), uri.toString(), file.length());
+                Stats.record(this, file.length());
                 if (firstUri == null) {
                     firstUri = uri.toString();
                     job.fileName = file.getName();
