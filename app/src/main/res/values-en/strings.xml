@@ -42,4 +42,9 @@
     <string name="about_by">Built by</string>
     <string name="about_by_name">Ahmed El-khatib</string>
     <string name="close">Close</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="status_paused">Paused</string>
+    <string name="queue_title">Queue</string>
+    <string name="audio_only">Audio only (MP3)</string>
 </resources>

@@ -1,0 +1,76 @@
+package app.nazzel.android;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * One download, as it is written to disk.
+ *
+ * The desktop app keeps a queue file with every job in it and repairs it on
+ * load. This is the same idea at phone size: enough to redraw the list after the
+ * app was killed, and enough to pick up where it stopped.
+ */
+public final class Job {
+
+    public static final String QUEUED = "queued";
+    public static final String RUNNING = "running";
+    public static final String PAUSED = "paused";
+    public static final String DONE = "done";
+    public static final String ERROR = "error";
+    public static final String CANCELED = "canceled";
+
+    public String id;
+    public String url;
+    public String title;
+    public String status = QUEUED;
+    public float percent = -1f;
+    public long etaSeconds = -1L;
+    public String fileUri;
+    public String fileName;
+    public long bytes;
+    public String error;
+    public long createdAt = System.currentTimeMillis();
+    public String mode = "video";
+
+    public Job(String id, String url) {
+        this.id = id;
+        this.url = url;
+        this.title = url;
+    }
+
+    public boolean isFinished() {
+        return DONE.equals(status) || ERROR.equals(status) || CANCELED.equals(status);
+    }
+
+    public JSONObject toJson() throws JSONException {
+        JSONObject json = new JSONObject();
+        json.put("id", id);
+        json.put("url", url);
+        json.put("title", title);
+        json.put("status", status);
+        json.put("percent", (double) percent);
+        json.put("eta", etaSeconds);
+        json.put("uri", fileUri == null ? "" : fileUri);
+        json.put("name", fileName == null ? "" : fileName);
+        json.put("bytes", bytes);
+        json.put("error", error == null ? "" : error);
+        json.put("at", createdAt);
+        json.put("mode", mode);
+        return json;
+    }
+
+    public static Job fromJson(JSONObject json) {
+        Job job = new Job(json.optString("id"), json.optString("url"));
+        job.title = json.optString("title", job.url);
+        job.status = json.optString("status", QUEUED);
+        job.percent = (float) json.optDouble("percent", -1);
+        job.etaSeconds = json.optLong("eta", -1);
+        job.fileUri = json.optString("uri", "");
+        job.fileName = json.optString("name", "");
+        job.bytes = json.optLong("bytes", 0);
+        job.error = json.optString("error", "");
+        job.createdAt = json.optLong("at", System.currentTimeMillis());
+        job.mode = json.optString("mode", "video");
+        return job;
+    }
+}

@@ -38,7 +38,10 @@ public class MainActivity extends Activity {
     private Button goButton;
     private Button pasteButton;
     private Button cancelButton;
+    private Button pauseButton;
     private Button updateButton;
+    private android.widget.CheckBox audioCheck;
+    private JobStore store;
     private Button openButton;
     private ProgressBar bar;
     private TextView statusView;
@@ -93,11 +96,15 @@ public class MainActivity extends Activity {
         logView = findViewById(R.id.log);
         engineView = findViewById(R.id.engineLine);
         historyEmpty = findViewById(R.id.historyEmpty);
+        pauseButton = findViewById(R.id.pause);
+        audioCheck = findViewById(R.id.audio);
+        store = JobStore.get(this);
         historyList = findViewById(R.id.historyList);
 
         goButton.setOnClickListener(view -> startDownload());
         pasteButton.setOnClickListener(view -> pasteLink());
         cancelButton.setOnClickListener(view -> cancelDownload());
+        pauseButton.setOnClickListener(view -> togglePause());
         updateButton.setOnClickListener(view -> updateEngine());
         openButton.setOnClickListener(view ->
                 startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)));
@@ -117,8 +124,34 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(this, DownloadService.class);
         intent.setAction(DownloadService.ACTION_START);
         intent.putExtra(DownloadService.EXTRA_URL, url);
+        intent.putExtra(DownloadService.EXTRA_MODE, audioCheck.isChecked() ? "audio" : "video");
         startForegroundService(intent);
         render();
+    }
+
+    /** The same two actions the notification carries, so the screen and the shade agree. */
+    private void togglePause() {
+        Job running = runningJob();
+        Job paused = pausedJob();
+        Intent intent = new Intent(this, DownloadService.class);
+        if (running != null) {
+            intent.setAction(DownloadService.ACTION_PAUSE);
+        } else if (paused != null) {
+            intent.setAction(DownloadService.ACTION_RESUME);
+        } else {
+            return;
+        }
+        startService(intent);
+    }
+
+    private Job runningJob() {
+        for (Job job : store.all()) if (Job.RUNNING.equals(job.status)) return job;
+        return null;
+    }
+
+    private Job pausedJob() {
+        for (Job job : store.all()) if (Job.PAUSED.equals(job.status)) return job;
+        return null;
     }
 
     private void cancelDownload() {
@@ -171,6 +204,9 @@ public class MainActivity extends Activity {
         float percent = State.percent;
 
         boolean running = status == State.RUNNING;
+        boolean pausedJob = pausedJob() != null;
+        pauseButton.setVisibility(running || pausedJob ? View.VISIBLE : View.GONE);
+        if (pausedJob) pauseButton.setText(getString(R.string.resume));
         cancelButton.setVisibility(running ? View.VISIBLE : View.GONE);
         goButton.setEnabled(!running);
         goButton.setAlpha(running ? 0.5f : 1f);
@@ -223,14 +259,70 @@ public class MainActivity extends Activity {
     }
 
     private void renderHistory() {
-        List<History.Item> items = History.list(this);
-        if (items.size() == lastHistorySize) return;
-        lastHistorySize = items.size();
+        List<Job> jobs = store.all();
+        if (jobs.size() == lastHistorySize) return;
+        lastHistorySize = jobs.size();
         historyList.removeAllViews();
-        historyEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-        for (History.Item item : items) {
-            historyList.addView(historyRow(item));
+        historyEmpty.setVisibility(jobs.isEmpty() ? View.VISIBLE : View.GONE);
+        for (Job job : jobs) {
+            historyList.addView(jobRow(job));
         }
+    }
+
+    private View jobRow(Job job) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setBackgroundResource(R.drawable.bg_card);
+        int pad = dp(14);
+        row.setPadding(pad, pad, pad, pad);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.topMargin = dp(8);
+        row.setLayoutParams(params);
+
+        TextView name = new TextView(this);
+        name.setText(job.fileName == null || job.fileName.isEmpty() ? job.title : job.fileName);
+        name.setTextColor(getColor(R.color.text));
+        name.setTextSize(13.5f);
+        name.setMaxLines(2);
+        row.addView(name);
+
+        TextView meta = new TextView(this);
+        meta.setText(statusLine(job));
+        meta.setTextColor(getColor(colourFor(job)));
+        meta.setTextSize(11.5f);
+        meta.setPadding(0, dp(4), 0, 0);
+        row.addView(meta);
+
+        if (Job.DONE.equals(job.status) && job.fileUri != null && !job.fileUri.isEmpty()) {
+            row.setOnClickListener(view -> openSaved(job.fileUri));
+        }
+        return row;
+    }
+
+    private String statusLine(Job job) {
+        switch (job.status) {
+            case Job.RUNNING:
+                return getString(R.string.status_running) + (job.percent >= 0
+                        ? String.format(Locale.US, " %.0f%%", job.percent) : "");
+            case Job.QUEUED:
+                return getString(R.string.status_idle) + " — في الطابور";
+            case Job.PAUSED:
+                return getString(R.string.status_paused);
+            case Job.DONE:
+                return getString(R.string.status_done) + " · " + humanBytes(job.bytes);
+            case Job.CANCELED:
+                return getString(R.string.status_canceled);
+            default:
+                return job.error == null || job.error.isEmpty() ? getString(R.string.status_failed) : job.error;
+        }
+    }
+
+    private int colourFor(Job job) {
+        if (Job.DONE.equals(job.status)) return R.color.green;
+        if (Job.ERROR.equals(job.status)) return R.color.red;
+        if (Job.RUNNING.equals(job.status)) return R.color.accent;
+        return R.color.muted;
     }
 
     private View historyRow(History.Item item) {

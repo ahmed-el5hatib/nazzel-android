@@ -91,6 +91,20 @@
                 android:textSize="14sp" />
 
             <Button
+                android:id="@+id/pause"
+                android:layout_width="wrap_content"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_ghost"
+                android:minWidth="72dp"
+                android:stateListAnimator="@null"
+                android:text="@string/pause"
+                android:textAllCaps="false"
+                android:textColor="@color/text"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <Button
                 android:id="@+id/cancel"
                 android:layout_width="wrap_content"
                 android:layout_height="52dp"
@@ -104,6 +118,17 @@
                 android:textSize="14sp"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <CheckBox
+            android:id="@+id/audio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:buttonTint="@color/accent"
+            android:fontFamily="@font/cairo"
+            android:text="@string/audio_only"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
 
         <ProgressBar
             android:id="@+id/bar"

@@ -42,4 +42,9 @@
     <string name="about_by">عامله</string>
     <string name="about_by_name">أحمد الخطيب</string>
     <string name="close">اقفل</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="resume">استكمال</string>
+    <string name="status_paused">متوقف مؤقتًا</string>
+    <string name="queue_title">الطابور</string>
+    <string name="audio_only">صوت بس (MP3)</string>
 </resources>

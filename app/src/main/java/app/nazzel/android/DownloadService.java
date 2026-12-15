@@ -7,10 +7,8 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Environment;
 import android.os.IBinder;
 import android.util.Log;
-
 
 import com.yausername.youtubedl_android.YoutubeDL;
 import com.yausername.youtubedl_android.YoutubeDLRequest;
@@ -26,29 +24,34 @@ import kotlin.Unit;
 import kotlin.jvm.functions.Function3;
 
 /**
- * One download, run in the foreground so the phone does not freeze it the
- * moment the screen goes off.
+ * The queue, one job at a time, in the foreground so the phone does not freeze it.
  *
- * The shape follows the desktop engine's video path: yt-dlp fetches into a
- * working folder, and only a finished file is moved out of it. On a phone that
- * working folder is the app's own storage and the finished file is published to
- * Download/Nazzel, because a partial file cannot live in MediaStore.
+ * The desktop app owns a queue with a concurrency limit, pause, resume and a
+ * queue file that survives a crash. This is that at phone size: jobs live in
+ * JobStore on disk, the notification carries pause, resume and cancel, and a
+ * job that was running when the process died comes back as waiting and yt-dlp
+ * continues its own partial file.
  */
 public class DownloadService extends Service {
 
     private static final String TAG = "NazzelService";
     public static final String ACTION_START = "app.nazzel.android.action.START";
+    public static final String ACTION_PAUSE = "app.nazzel.android.action.PAUSE";
+    public static final String ACTION_RESUME = "app.nazzel.android.action.RESUME";
     public static final String ACTION_CANCEL = "app.nazzel.android.action.CANCEL";
     public static final String EXTRA_URL = "app.nazzel.android.extra.URL";
+    public static final String EXTRA_MODE = "app.nazzel.android.extra.MODE";
 
-    private static final String PROCESS_ID = "nazzel-job";
     private static final int PROGRESS_NOTIFICATION = 1001;
     private static final int RESULT_NOTIFICATION = 1002;
-    private static final long NOTIFY_EVERY_MS = 400;
+    private static final long NOTIFY_EVERY_MS = 500;
 
     private NotificationManager notifications;
+    private JobStore store;
     private volatile Thread worker;
+    private volatile boolean paused;
     private volatile boolean canceled;
+    private volatile String currentId;
     private volatile long lastNotifyAt;
 
     @Override
@@ -60,6 +63,7 @@ public class DownloadService extends Service {
     public void onCreate() {
         super.onCreate();
         notifications = getSystemService(NotificationManager.class);
+        store = JobStore.get(this);
     }
 
     @Override
@@ -67,82 +71,154 @@ public class DownloadService extends Service {
         if (intent == null) return START_NOT_STICKY;
         String action = intent.getAction();
 
+        if (ACTION_PAUSE.equals(action)) {
+            pauseCurrent();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_RESUME.equals(action)) {
+            resumeCurrent();
+            return START_NOT_STICKY;
+        }
         if (ACTION_CANCEL.equals(action)) {
-            cancelJob();
+            cancelCurrent();
             return START_NOT_STICKY;
         }
 
         String url = intent.getStringExtra(EXTRA_URL);
-        if (url == null || url.trim().isEmpty()) {
-            stopSelf();
-            return START_NOT_STICKY;
+        if (url != null && !url.trim().isEmpty()) {
+            Job job = new Job("job-" + System.currentTimeMillis(), url.trim());
+            String mode = intent.getStringExtra(EXTRA_MODE);
+            job.mode = "audio".equals(mode) ? "audio" : "video";
+            store.add(job);
+            State.log("اتضاف للطابور: " + url.trim());
         }
 
-        startForeground(PROGRESS_NOTIFICATION, progressNotification(getString(R.string.notif_starting), -1, ""));
-
-        if (worker != null && worker.isAlive()) {
-            State.log("تنزيل شغال بالفعل — استنى لحد ما يخلص أو الغيه.");
-            return START_NOT_STICKY;
-        }
-
-        canceled = false;
-        State.resetForNewJob(url.trim());
-        State.message = getString(R.string.status_preparing);
-        worker = new Thread(() -> run(url.trim()), "nazzel-download");
-        worker.start();
+        startForeground(PROGRESS_NOTIFICATION, progressNotification(getString(R.string.status_starting), -1, "", true));
+        ensureWorker();
         return START_NOT_STICKY;
     }
 
     @Override
     public void onDestroy() {
-        cancelJob();
+        try {
+            YoutubeDL.getInstance().destroyProcessById(processId());
+        } catch (Throwable ignored) {
+        }
         super.onDestroy();
     }
 
-    private void cancelJob() {
-        canceled = true;
+    private String processId() {
+        return currentId == null ? "nazzel-job" : "nazzel-" + currentId;
+    }
+
+    private synchronized void ensureWorker() {
+        if (worker != null && worker.isAlive()) return;
+        paused = false;
+        canceled = false;
+        worker = new Thread(this::loop, "nazzel-queue");
+        worker.start();
+    }
+
+    private void loop() {
         try {
-            YoutubeDL.getInstance().destroyProcessById(PROCESS_ID);
-        } catch (Throwable t) {
-            Log.w(TAG, "cancel: " + t.getMessage());
+            while (!paused && !canceled) {
+                Job job = store.nextQueued();
+                if (job == null) break;
+                runJob(job);
+            }
+        } finally {
+            worker = null;
+            currentId = null;
+            if (!store.hasActive()) {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+                stopSelf();
+            } else {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+            }
         }
     }
 
-    private void run(String url) {
+    private void pauseCurrent() {
+        paused = true;
+        Job job = currentId == null ? null : store.get(currentId);
+        if (job != null) {
+            job.status = Job.PAUSED;
+            job.percent = -1f;
+            store.save();
+        }
+        try {
+            YoutubeDL.getInstance().destroyProcessById(processId());
+        } catch (Throwable t) {
+            Log.w(TAG, "pause: " + t.getMessage());
+        }
+        State.status = State.IDLE;
+        State.message = getString(R.string.status_paused);
+        notifications.notify(PROGRESS_NOTIFICATION,
+                progressNotification(getString(R.string.status_paused), -1, "", false));
+    }
+
+    private void resumeCurrent() {
+        Job job = null;
+        for (Job candidate : store.all()) {
+            if (Job.PAUSED.equals(candidate.status)) {
+                job = candidate;
+                break;
+            }
+        }
+        if (job == null) return;
+        job.status = Job.QUEUED;
+        store.save();
+        ensureWorker();
+    }
+
+    private void cancelCurrent() {
+        canceled = true;
+        Job job = currentId == null ? null : store.get(currentId);
+        try {
+            YoutubeDL.getInstance().destroyProcessById(processId());
+        } catch (Throwable ignored) {
+        }
+        if (job != null) {
+            job.status = Job.CANCELED;
+            store.save();
+        }
+        State.status = State.IDLE;
+        State.message = getString(R.string.status_canceled);
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    private void runJob(Job job) {
+        currentId = job.id;
         File work = workDir(this);
+        job.status = Job.RUNNING;
+        job.percent = -1f;
+        job.error = null;
+        store.save();
+        State.resetForNewJob(job.url);
+        State.message = getString(R.string.status_preparing);
+        notifyProgress(getString(R.string.status_preparing), -1, "", true);
+
         try {
             Engine.ensureReady(this);
-
-            State.message = getString(R.string.status_starting);
-            notifyProgress(getString(R.string.notif_starting), -1, "");
             Map<String, Long> before = snapshot(work);
 
-
-            Function3<Float, Long, String, Unit> callback = (progress, etaSeconds, line) -> {
-                if (line != null) State.log(line);
-                if (progress != null && progress >= 0) State.percent = progress;
-                if (etaSeconds != null) State.etaSeconds = etaSeconds;
-                State.message = getString(R.string.status_running);
-                notifyProgress(getString(R.string.status_running), progress == null ? -1 : progress.intValue(), line);
-                return Unit.INSTANCE;
-            };
-
-            // Ask for the best; if that ask cannot be met, come back with one file
-            // rather than surfacing a format error. A 720p download that works beats
-            // a best-quality download that does not.
             YoutubeDLResponse response;
             try {
-                response = YoutubeDL.getInstance().execute(requestFor(url, work, Engine.hasFfmpeg()), PROCESS_ID, callback);
+                response = YoutubeDL.getInstance().execute(
+                        requestFor(job.url, work, Engine.hasFfmpeg(), job), processId(), callback(job));
                 if (response.getExitCode() != 0) {
                     throw new IllegalStateException(cleanError(response.getErr(), response.getOut()));
                 }
             } catch (Throwable first) {
+                if (paused || canceled) throw first;
                 String reason = first.getMessage() == null ? first.toString() : first.getMessage();
                 if (!wantsSingleStream(reason)) throw first;
                 State.log("أعلى جودة مش متاحة للرابط ده — بنزل أفضل ملف واحد بدالها.");
                 State.log(reason.trim());
-                State.percent = -1f;
-                response = YoutubeDL.getInstance().execute(requestFor(url, work, false), PROCESS_ID, callback);
+                job.percent = -1f;
+                response = YoutubeDL.getInstance().execute(
+                        requestFor(job.url, work, false, job), processId(), callback(job));
                 if (response.getExitCode() != 0) {
                     throw new IllegalStateException(cleanError(response.getErr(), response.getOut()));
                 }
@@ -153,66 +229,93 @@ public class DownloadService extends Service {
                 throw new IllegalStateException("مفيش ملف نزل — يمكن الرابط مش فيديو أو الموقع رفض الطلب.");
             }
 
-            State.status = State.RUNNING;
+            job.percent = 100f;
             State.message = getString(R.string.status_publishing);
-            State.percent = 100f;
-            notifyProgress(getString(R.string.status_publishing), 100, "");
+            notifyProgress(getString(R.string.status_publishing), 100, "", true);
 
-            int published = 0;
             String firstUri = null;
+            long totalBytes = 0;
             for (File file : produced) {
                 Uri uri = MediaPublisher.publish(this, file);
                 History.add(this, file.getName(), uri.toString(), file.length());
-                if (firstUri == null) firstUri = uri.toString();
-                published += 1;
-                // The published copy is the one that matters; the working copy
-                // is what would fill the phone with duplicates.
+                if (firstUri == null) {
+                    firstUri = uri.toString();
+                    job.fileName = file.getName();
+                }
+                totalBytes += file.length();
                 if (!file.delete()) State.log("مش قادر أمسح الملف المؤقت: " + file.getName());
             }
 
-            State.fileCount = published;
+            job.status = Job.DONE;
+            job.fileUri = firstUri;
+            job.bytes = totalBytes;
+            job.percent = 100f;
+            store.save();
             State.status = State.DONE;
-            State.message = published == 1
-                    ? getString(R.string.status_done)
-                    : getString(R.string.files, published);
+            State.message = getString(R.string.status_done);
             finishNotification(getString(R.string.notif_done),
-                    getString(R.string.notif_done_text, produced.get(0).getName()));
+                    getString(R.string.notif_done_text, job.fileName == null ? "" : job.fileName));
 
-        } catch (InterruptedException | YoutubeDL.CanceledException e) {
-            State.status = State.CANCELED;
-            State.message = getString(R.string.status_canceled);
         } catch (Throwable t) {
-            if (canceled) {
+            if (paused) {
+                job.status = Job.PAUSED;
+                State.message = getString(R.string.status_paused);
+            } else if (canceled) {
+                job.status = Job.CANCELED;
                 State.status = State.CANCELED;
                 State.message = getString(R.string.status_canceled);
             } else {
+                job.status = Job.ERROR;
+                job.error = friendly(t);
+                store.save();
                 State.status = State.ERROR;
-                State.error = friendly(t);
-                State.message = State.error;
-                State.log(State.error);
-                finishNotification(getString(R.string.notif_failed), State.error);
+                State.error = job.error;
+                State.message = job.error;
+                State.log(job.error);
+                finishNotification(getString(R.string.notif_failed), job.error);
             }
         } finally {
-            worker = null;
-            stopForeground(STOP_FOREGROUND_REMOVE);
-            stopSelf();
+            currentId = null;
+            store.save();
         }
     }
 
+    private Function3<Float, Long, String, Unit> callback(Job job) {
+        return (progress, etaSeconds, line) -> {
+            if (line != null) State.log(line);
+            if (progress != null && progress >= 0) {
+                job.percent = progress;
+                State.percent = progress;
+            }
+            if (etaSeconds != null) {
+                job.etaSeconds = etaSeconds;
+                State.etaSeconds = etaSeconds;
+            }
+            State.message = getString(R.string.status_running);
+            notifyProgress(getString(R.string.status_running),
+                    progress == null ? -1 : progress.intValue(), line, true);
+            return Unit.INSTANCE;
+        };
+    }
 
     /**
      * What yt-dlp is asked for. Two shapes only: merge video and audio into one
      * file when ffmpeg is there, or take the best single file that already has
-     * both when it is not. Both chains end in a plain fallback so a site that
-     * names its formats differently still resolves to something.
+     * both when it is not. -c keeps a partial file from a paused or killed job.
      */
-    private YoutubeDLRequest requestFor(String url, File work, boolean merge) {
+    private YoutubeDLRequest requestFor(String url, File work, boolean merge, Job job) {
         YoutubeDLRequest request = new YoutubeDLRequest(url);
         request.addOption("-o", new File(work, "%(title)s.%(ext)s").getAbsolutePath());
         request.addOption("--no-playlist");
         request.addOption("--no-mtime");
         request.addOption("--newline");
+        request.addOption("-c");
         request.addOption("-N", "4");
+        if ("audio".equals(job.mode)) {
+            request.addOption("-x");
+            request.addOption("--audio-format", "mp3");
+            request.addOption("--audio-quality", "0");
+        }
         if (merge) {
             request.addOption("-f", "bv*+ba/b[ext=mp4]/b/best");
             request.addOption("--merge-output-format", "mp4");
@@ -236,7 +339,6 @@ public class DownloadService extends Service {
                 || lower.contains("merging");
     }
 
-    /** yt-dlp's own words are the useful ones; keep the last line that says what broke. */
     private String cleanError(String err, String out) {
         String source = (err == null || err.trim().isEmpty()) ? out : err;
         if (source == null) return "التنزيل فشل من غير رسالة.";
@@ -290,23 +392,21 @@ public class DownloadService extends Service {
         File base = context.getExternalFilesDir(null);
         if (base == null) base = context.getFilesDir();
         File dir = new File(base, "tmp");
-        if (!dir.exists() && !dir.mkdirs()) {
-            Log.w(TAG, "could not create " + dir.getAbsolutePath());
-        }
+        if (!dir.exists() && !dir.mkdirs()) Log.w(TAG, "could not create " + dir.getAbsolutePath());
         return dir;
     }
 
-    private void notifyProgress(String title, int percent, String line) {
+    private void notifyProgress(String title, int percent, String line, boolean withControls) {
         long now = System.currentTimeMillis();
         boolean last = percent < 0 || percent >= 100;
         if (!last && now - lastNotifyAt < NOTIFY_EVERY_MS) return;
         lastNotifyAt = now;
         if (notifications != null) {
-            notifications.notify(PROGRESS_NOTIFICATION, progressNotification(title, percent, line));
+            notifications.notify(PROGRESS_NOTIFICATION, progressNotification(title, percent, line, withControls));
         }
     }
 
-    private Notification progressNotification(String title, int percent, String line) {
+    private Notification progressNotification(String title, int percent, String line, boolean withControls) {
         Notification.Builder builder = new Notification.Builder(this, NazzelApp.CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_download)
                 .setContentTitle(getString(R.string.app_name) + " — " + title)
@@ -321,7 +421,19 @@ public class DownloadService extends Service {
             builder.setProgress(0, 0, true);
         }
         if (line != null && !line.trim().isEmpty()) builder.setSubText(trim(line));
+        if (withControls) {
+            builder.addAction(control(android.R.drawable.ic_media_pause, getString(R.string.pause), ACTION_PAUSE, 11));
+            builder.addAction(control(android.R.drawable.ic_media_play, getString(R.string.resume), ACTION_RESUME, 12));
+            builder.addAction(control(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.cancel), ACTION_CANCEL, 13));
+        }
         return builder.build();
+    }
+
+    private Notification.Action control(int icon, String title, String action, int code) {
+        Intent intent = new Intent(this, DownloadService.class);
+        intent.setAction(action);
+        PendingIntent pending = PendingIntent.getService(this, code, intent, PendingIntent.FLAG_IMMUTABLE);
+        return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, icon), title, pending).build();
     }
 
     private void finishNotification(String title, String text) {
