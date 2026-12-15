@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private Button updateButton;
     private android.widget.CheckBox wifiCheck;
     private android.widget.Spinner qualitySpinner;
+    private android.widget.Spinner subtitleSpinner;
     private android.widget.CheckBox playlistCheck;
     private android.widget.CheckBox archiveCheck;
     private TextView clipboardChip;
@@ -189,6 +190,15 @@ public class MainActivity extends Activity {
         storageLine = findViewById(R.id.storageLine);
         storageLine.setOnClickListener(view -> askToClearTemp());
         qualitySpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.quality_names)));
+        subtitleSpinner = findViewById(R.id.subtitles);
+        subtitleSpinner.setAdapter(new QualityAdapter(getResources().getStringArray(R.array.subtitle_names)));
+        subtitleSpinner.setSelection(subtitleIndex(Prefs.subtitleLangs(this)));
+        subtitleSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                Prefs.setSubtitleLangs(MainActivity.this, subtitleValue(position));
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
         playlistCheck = findViewById(R.id.playlist);
         archiveCheck = findViewById(R.id.archive);
         archiveCheck.setChecked(Prefs.playlistArchive(this));
@@ -262,6 +272,7 @@ public class MainActivity extends Activity {
                 each.putExtra(DownloadService.EXTRA_URL, link);
                 each.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
                 each.putExtra(DownloadService.EXTRA_PLAYLIST, false);
+                each.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
                 startForegroundService(each);
             }
             toast(getString(R.string.multi_queued, links.size()));
@@ -274,6 +285,7 @@ public class MainActivity extends Activity {
             Intent chooser = new Intent(this, PlaylistActivity.class);
             chooser.putExtra(PlaylistActivity.EXTRA_URL, url);
             chooser.putExtra(PlaylistActivity.EXTRA_QUALITY, qualityValue());
+            chooser.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
             startActivity(chooser);
             return;
         }
@@ -282,6 +294,7 @@ public class MainActivity extends Activity {
         intent.putExtra(DownloadService.EXTRA_URL, url);
         intent.putExtra(DownloadService.EXTRA_QUALITY, qualityValue());
         intent.putExtra(DownloadService.EXTRA_PLAYLIST, false);
+        intent.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
         startForegroundService(intent);
         render();
     }
@@ -323,6 +336,7 @@ public class MainActivity extends Activity {
     private void scheduleJob(String url, long at) {
         Job job = new Job("job-" + System.currentTimeMillis(), url);
         job.quality = qualityValue();
+        job.subtitles = subtitleValue();
         job.notBefore = at;
         store.add(job);
         Scheduler.armNext(this);
@@ -354,6 +368,27 @@ public class MainActivity extends Activity {
     private Job pausedJob() {
         for (Job job : store.all()) if (Job.PAUSED.equals(job.status)) return job;
         return null;
+    }
+
+    /** The subtitle choice, as yt-dlp's --sub-langs value; the first row means none. */
+    private String subtitleValue() {
+        return subtitleValue(subtitleSpinner.getSelectedItemPosition());
+    }
+
+    private static String subtitleValue(int position) {
+        switch (position) {
+            case 1: return "ar";
+            case 2: return "en";
+            case 3: return "ar,en";
+            default: return "";
+        }
+    }
+
+    private static int subtitleIndex(String langs) {
+        if ("ar".equals(langs)) return 1;
+        if ("en".equals(langs)) return 2;
+        if ("ar,en".equals(langs)) return 3;
+        return 0;
     }
 
     /** The spinner's position is the quality the job is asked for. */

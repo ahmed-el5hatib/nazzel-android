@@ -104,6 +104,13 @@
     <string name="multi_queued">%1$d روابط اتحطوا في الطابور</string>
     <string name="search_hint">دوّر في اللي نزّلته</string>
     <string name="schedule_button">أنزّله في وقت تاني</string>
+    <string name="subtitle_label">الترجمة</string>
+    <string-array name="subtitle_names">
+        <item>بدون</item>
+        <item>عربي</item>
+        <item>إنجليزي</item>
+        <item>عربي وإنجليزي</item>
+    </string-array>
     <string name="schedule_single_only">الجدولة للروابط المفردة — شيل علامة قائمة التشغيل الأول</string>
     <string name="schedule_past">الوقت ده عدّى — اختار وقت جاي</string>
     <string name="schedule_note">التنبيه مش دقيق بالثانية: ممكن يتأخر شوية، والسيستم هو اللي بيصحّي التطبيق حتى لو اتقفل.</string>

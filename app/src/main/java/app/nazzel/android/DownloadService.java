@@ -49,6 +49,7 @@ public class DownloadService extends Service {
     public static final String EXTRA_QUALITY = "app.nazzel.android.extra.QUALITY";
     public static final String EXTRA_PLAYLIST = "app.nazzel.android.extra.PLAYLIST";
     public static final String EXTRA_ITEMS = "app.nazzel.android.extra.ITEMS";
+    public static final String EXTRA_SUBS = "app.nazzel.android.extra.SUBS";
 
     private static final int PROGRESS_NOTIFICATION = 1001;
     private static final int RESULT_NOTIFICATION = 1002;
@@ -125,6 +126,8 @@ public class DownloadService extends Service {
             job.playlist = intent.getBooleanExtra(EXTRA_PLAYLIST, false);
             String items = intent.getStringExtra(EXTRA_ITEMS);
             job.items = items == null ? "" : items.trim();
+            String subs = intent.getStringExtra(EXTRA_SUBS);
+            job.subtitles = subs == null ? "" : subs.trim();
             store.add(job);
             State.log("اتضاف للطابور: " + url.trim());
         }
@@ -387,6 +390,18 @@ public class DownloadService extends Service {
             request.addOption("--playlist-items", job.items);
         }
         request.addOption("--no-mtime");
+        // Subtitles: embedded into the file when ffmpeg can do it, and as a sidecar
+        // file next to the video when it cannot. Auto-generated tracks count too,
+        // because on most videos they are the only Arabic there is.
+        String subs = job.subtitles == null ? "" : job.subtitles.trim();
+        if (!subs.isEmpty()) {
+            request.addOption("--sub-langs", subs);
+            request.addOption("--write-subs");
+            request.addOption("--write-auto-subs");
+            if (Engine.hasFfmpeg()) {
+                request.addOption("--embed-subs");
+            }
+        }
         request.addOption("--newline");
         request.addOption("-c");
         request.addOption("-N", "4");

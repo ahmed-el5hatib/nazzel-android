@@ -15,6 +15,7 @@ public final class Prefs {
     private static final String UPDATE_READY_VERSION = "updateReadyVersion";
     private static final String UPDATE_CHECKED_AT = "updateCheckedAt";
     private static final String ENGINE_UPDATED_AT = "engineUpdatedAt";
+    private static final String SUBTITLE_LANGS = "subtitleLangs";
 
     private Prefs() {}
 
@@ -76,6 +77,15 @@ public final class Prefs {
 
     public static void setUpdateCheckedAt(Context context, long millis) {
         prefs(context).edit().putLong(UPDATE_CHECKED_AT, millis).apply();
+    }
+
+    /** Which subtitle languages to fetch, as yt-dlp's --sub-langs value; empty means none. */
+    public static String subtitleLangs(Context context) {
+        return prefs(context).getString(SUBTITLE_LANGS, "");
+    }
+
+    public static void setSubtitleLangs(Context context, String value) {
+        prefs(context).edit().putString(SUBTITLE_LANGS, value == null ? "" : value).apply();
     }
 
     /** When yt-dlp was last refreshed on its own, so it happens once a day, not on every open. */
