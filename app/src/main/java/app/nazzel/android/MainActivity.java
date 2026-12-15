@@ -825,6 +825,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 intent = new Intent(this, PlayerActivity.class);
                 intent.putExtra(PlayerActivity.EXTRA_URI, uriString);
                 intent.putExtra(PlayerActivity.EXTRA_TITLE, title);
+                intent.putStringArrayListExtra(PlayerActivity.EXTRA_LIST, playableLibrary());
             } else {
                 intent = new Intent(Intent.ACTION_VIEW);
                 intent.setDataAndType(uri, mime == null ? "*/*" : mime);
@@ -834,6 +835,19 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         } catch (Exception e) {
             toast("مفيش حاجة تقدر تفتح الملف ده — افتحه من مجلد التنزيلات.");
         }
+    }
+
+    /** Everything finished and playable, in queue order, so the player can move between them. */
+    private ArrayList<String> playableLibrary() {
+        ArrayList<String> list = new ArrayList<>();
+        for (Job job : store.all()) {
+            if (!Job.DONE.equals(job.status) || job.fileUri == null || job.fileUri.isEmpty()) continue;
+            String type = mimeOf(job.fileName == null ? job.title : job.fileName);
+            if (type != null && (type.startsWith("video/") || type.startsWith("audio/"))) {
+                list.add(job.fileUri);
+            }
+        }
+        return list;
     }
 
     /** What a file name says it is, for when the resolver has no answer. */
