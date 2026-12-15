@@ -705,6 +705,26 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             showRowActions(job);
             return true;
         });
+        if (Job.ERROR.equals(job.status) && job.url != null && job.url.startsWith("http")) {
+            // A site the engine cannot extract is still a page the browser can open,
+            // and the browser lists what that page actually fetches.
+            Button open = new Button(this);
+            open.setText(getString(R.string.open_in_browser));
+            open.setAllCaps(false);
+            open.setTextSize(12.5f);
+            open.setTextColor(getColor(R.color.text));
+            open.setBackgroundResource(R.drawable.bg_ghost);
+            open.setStateListAnimator(null);
+            LinearLayout.LayoutParams openParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
+            openParams.topMargin = dp(8);
+            open.setOnClickListener(view -> {
+                Intent browser = new Intent(this, BrowserActivity.class);
+                browser.putExtra("url", job.url);
+                startActivity(browser);
+            });
+            row.addView(open, openParams);
+        }
         if (Job.ERROR.equals(job.status) && job.errorAction != null
                 && !Errors.NONE.equals(job.errorAction)) {
             Button fix = new Button(this);

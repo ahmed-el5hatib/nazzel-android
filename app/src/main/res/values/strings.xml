@@ -62,6 +62,7 @@
     <string name="playlist_archive">أرشيف واحد (zip)</string>
     <string name="fix_update">حدّث yt-dlp</string>
     <string name="fix_retry">جرّب تاني</string>
+    <string name="open_in_browser">افتحه في المتصفح</string>
     <string name="broken_merge">الملف نزل متفرّق (صوت وصورة منفصلين) والدمج ما تمّش — مش هينزل كده.</string>
     <string name="nav_queue">الطابور</string>
     <string name="nav_library">المكتبة</string>
