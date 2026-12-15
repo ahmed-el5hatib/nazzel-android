@@ -13,13 +13,21 @@ PREFIX=/data/youtubedl-android/usr
 ROOT="$(mktemp -d)"
 
 # The interpreter and everything the 3.14 package declares it needs.
-DEPS=(python libandroid-support libcrypt libffi openssl zlib libbz2 liblzma libsqlite
-      libexpat ncurses ncurses-ui-libs readline gdbm zstd ca-certificates libandroid-posix-semaphore)
+# Exactly what the python package declares it needs (packages/python/build.sh at the
+# pinned commit), plus the interpreter itself. ca-certificates is not one of them: it is
+# wanted for HTTPS at runtime but nothing builds it into the dependency set, so it is
+# listed separately and its absence is a warning, not a stop.
+DEPS=(python libandroid-posix-semaphore libandroid-support libbz2 libcrypt libexpat libffi
+      liblzma libsqlite ncurses ncurses-ui-libs openssl readline zlib zstd)
+OPTIONAL=(ca-certificates)
 
 missing=()
-for dep in "${DEPS[@]}"; do
+for dep in "${DEPS[@]}" "${OPTIONAL[@]}"; do
   deb="$(ls "${DEBS}" | grep -E "^${dep}[_-]" | head -1 || true)"
   if [ -z "${deb}" ]; then
+    case " ${OPTIONAL[*]} " in
+      *" ${dep} "*) echo "optional deb not present: ${dep}" >&2; continue;;
+    esac
     missing+=("${dep}")
     continue
   fi
