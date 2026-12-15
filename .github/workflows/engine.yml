@@ -100,7 +100,7 @@ jobs:
           {
             echo "run: $GITHUB_RUN_ID  ref: $GITHUB_REF  at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             df -h / || true
-            for log in /tmp/arm64.log /tmp/armv7.log; do
+            for log in /tmp/arm64.log /tmp/armv7.log /tmp/bundle.log; do
               echo
               echo "===== $log ====="
               tail -n 250 "$log" 2>/dev/null || echo "(no log)"
