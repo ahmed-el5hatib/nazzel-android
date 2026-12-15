@@ -15,7 +15,8 @@ status of anything you have to touch is "unproven until you run it".
   [Subtitles and transcripts](#subtitles-and-transcripts) · [Sites that need a browser](#sites-that-need-a-browser) ·
   [The in-app browser](#the-in-app-browser)
 - [After a download](#after-a-download) · [The player](#the-player) · [The library](#the-library) ·
-  [Storage and usage](#storage-and-usage)
+  [Folders](#folders) · [Everything on the phone](#everything-on-the-phone) ·
+  [History](#history) · [Storage and usage](#storage-and-usage)
 - [Getting to it](#getting-to-it) · [Sharing a link](#sharing-a-link) · [Widget and tile](#widget-and-tile) ·
   [Lock](#lock)
 - [Watching a channel](#watching-a-channel)
@@ -59,7 +60,9 @@ Audio only runs yt-dlp's extraction and converts to MP3 with ffmpeg. On a build 
 app falls back to the best single file and says that merging is unavailable.
 
 Wi-Fi only is a switch, not a warning: with it on, a job added on mobile data waits for Wi-Fi and
-the row says it is waiting, instead of spending data silently.
+the row says it is waiting, instead of spending data silently. "على الشاحن بس" is the same idea for
+power: the job waits for the charger, says so on its row, and starts by itself when the phone is
+plugged in.
 
 ### Several links
 
@@ -85,6 +88,10 @@ jobs show their time on the row and can be started immediately instead.
 Before a download you choose subtitles: none, Arabic, English, or both. When ffmpeg is present they
 are embedded into the video; when it is not, they are written beside it as `.srt`/`.vtt` files with
 the same base name.
+
+A subtitle track can also be fetched on its own, without the video: a row action offers
+Arabic+English, Arabic or English, asks the engine for the track only, converts it to `.srt`, and
+queues nothing else. That is the quickest way to get the words for something already watched.
 
 The transcript switch is different: it keeps the words as a plain `.txt` — no timestamps, no cue
 numbers, repeated lines collapsed — which is what you want if you are reading rather than watching.
@@ -136,6 +143,38 @@ The main screen is the queue and the library in one list. Search filters by file
 long press on a row offers rename (through MediaStore, so the file itself is renamed) and delete
 (the file and the row), or dropping the row while keeping the file.
 
+### Folders
+
+Downloads that came down as a playlist already sit in a folder named after it. The drawer's
+"مجلدات المكتبة" shows those groups as they are: a folder, how many files, how much they weigh.
+Open one and its files are listed, and any of them plays in the same player, with next and previous
+walking the rest of that folder. Files downloaded on their own sit in one plain group. Nothing is
+moved or renamed on disk; the grouping is the one that already exists.
+
+### Everything on the phone
+
+The drawer's "فيديوهات وصوت الفون" is not the app's library: it reads the phone's own video and
+audio collections through MediaStore, so it lists what every app on the device has saved.
+
+- Three tabs: all, video, audio, with the count following the tab.
+- A thumbnail per row from the phone's own cached frame, loaded as the row appears and kept in a
+  small memory cache; audio rows keep a placeholder because there is no frame to fetch.
+- A title with the extension and separators cleaned up, plus size, length and folder.
+- Sorting four ways: newest, name, size, length.
+- A search box that understands a name, or a length in minutes: `>10` longer than ten minutes,
+  `<5` shorter, `10-20` between, a bare number at least that many.
+- Any row plays in the app's own player, with next and previous across the whole list.
+
+The read permission is asked for when this screen opens, never at launch, and a collection that
+refuses to be read leaves the other one working.
+
+### History
+
+A row can be cleared without touching the file: long press, "امسحه من السجل (الملف يفضل)". The
+drawer's "امسح السجل كله" clears every finished, failed and cancelled row after a dialog that says
+plainly what goes and what stays. A queued or running job is not history and is left alone, and no
+file on the phone is ever deleted by either.
+
 ### Storage and usage
 
 A measured line says how much room is left on the device and how much this app is holding as
@@ -156,6 +195,12 @@ already open, and it does not leave a browser screen behind.
 A home-screen widget and a quick-settings tile both open the app with the clipboard already read,
 so the usual flow is one tap and one confirm. The clipboard is read only when the app has focus,
 which is why the widget hands over instead of reading it itself.
+
+### Watch before download
+
+Any row that still has a link offers "شغّله من غير تنزيل": the app asks the engine for the site's
+own direct address and plays it in the same player. Nothing is written to the phone, and closing the
+player ends it. If no address can be had, the row says why in the same words the download rows use.
 
 ### Lock
 
@@ -179,10 +224,13 @@ on the other phone.
 
 ## Tools
 
-### Format conversion
+### Format conversion and compression
 
-A finished file can be turned into another shape: MP4, MKV, WebM, MP3, M4A, GIF. The conversion runs
-through ffmpeg, writes a new file next to the original, and leaves the original alone.
+A finished file can be turned into another shape or a smaller one: 1080p, 720p or 480p video, MP3,
+OPUS, or a GIF of the first ten seconds. Compression runs x264 at a CRF matched to the height
+(23 / 24 / 26), so the smaller file stays watchable, and the result carries its height in the name
+so two compressions of one video do not collide. Everything runs through ffmpeg, writes a new file
+next to the original, and leaves the original alone.
 
 ### Clearing space
 
@@ -194,6 +242,14 @@ temporary files. Finished downloads, the library and the settings are untouched.
 The app updates itself from these releases: it reads the newest tag, downloads the APK, checks its
 SHA-256 against the published checksum, and hands it to Android's installer. It never does that
 while a download is running.
+
+A quiet check wakes every six hours and, when a newer version exists, posts one notification that
+opens the update. One per version: the announced version is remembered, so the check cannot become a
+reminder. The update itself is verified before Android ever sees it — the download goes to the app's
+own files rather than the cache, its byte count and zip signature are checked, its SHA-256 must match
+the published one, and its version code must be newer than the installed build. It is then handed to
+an installer session, with the provider route only as a fallback, and a refusal is written to the log
+instead of vanishing.
 
 yt-dlp refreshes itself once a day in the background, because the sites are what break, and it
 refuses to refresh while a job is running so it cannot swap the binary under an extraction.
