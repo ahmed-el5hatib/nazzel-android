@@ -797,26 +797,58 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         return R.color.muted;
     }
 
-    /** Video and audio open in the app's own player; anything else goes to whatever owns it. */
-    private void openSaved(String uri, String title) {
-        boolean playable = uri != null && (uri.contains(".mp4") || uri.contains(".mkv")
-                || uri.contains(".webm") || uri.contains(".m4a") || uri.contains(".mp3")
-                || uri.contains(".opus") || uri.contains(".ogg") || uri.contains(".flac"));
+    /**
+     * Video and audio open in the app's own player; anything else goes to whatever owns it.
+     *
+     * The type comes from the resolver, not from the text of the address: a finished
+     * download is a MediaStore entry like content://media/external/downloads/1234, which
+     * has no extension in it at all. Judging by the string sent every video to another
+     * app, which is why the player looked like it did not work.
+     */
+    private void openSaved(String uriString, String title) {
+        if (uriString == null || uriString.isEmpty()) {
+            toast("مفيش ملف محفوظ للمهمة دي.");
+            return;
+        }
+        Uri uri = Uri.parse(uriString);
+        String mime = null;
+        try {
+            mime = getContentResolver().getType(uri);
+        } catch (Exception ignored) {
+            // A resolver that cannot answer falls through to the name.
+        }
+        if (mime == null || mime.isEmpty()) mime = mimeOf(title);
+        boolean playable = mime != null && (mime.startsWith("video/") || mime.startsWith("audio/"));
         try {
             Intent intent;
             if (playable) {
                 intent = new Intent(this, PlayerActivity.class);
-                intent.putExtra(PlayerActivity.EXTRA_URI, uri);
+                intent.putExtra(PlayerActivity.EXTRA_URI, uriString);
                 intent.putExtra(PlayerActivity.EXTRA_TITLE, title);
             } else {
                 intent = new Intent(Intent.ACTION_VIEW);
-                intent.setDataAndType(Uri.parse(uri), "*/*");
+                intent.setDataAndType(uri, mime == null ? "*/*" : mime);
                 intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             }
             startActivity(intent);
         } catch (Exception e) {
             toast("مفيش حاجة تقدر تفتح الملف ده — افتحه من مجلد التنزيلات.");
         }
+    }
+
+    /** What a file name says it is, for when the resolver has no answer. */
+    static String mimeOf(String name) {
+        if (name == null) return null;
+        String lower = name.toLowerCase(Locale.US);
+        if (lower.endsWith(".mp4") || lower.endsWith(".m4v")) return "video/mp4";
+        if (lower.endsWith(".mkv")) return "video/x-matroska";
+        if (lower.endsWith(".webm")) return "video/webm";
+        if (lower.endsWith(".m4a")) return "audio/mp4";
+        if (lower.endsWith(".mp3")) return "audio/mpeg";
+        if (lower.endsWith(".opus")) return "audio/opus";
+        if (lower.endsWith(".ogg") || lower.endsWith(".oga")) return "audio/ogg";
+        if (lower.endsWith(".flac")) return "audio/flac";
+        return null;
     }
 
     /**
