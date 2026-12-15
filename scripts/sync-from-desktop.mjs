@@ -174,14 +174,16 @@ const files = [
   // The mouse, kept as the vector it is on desktop. Android cannot read an SVG, so the
   // drawable beside it (ic_nazzel_mouse.xml) is its VectorDrawable form; this copy is what
   // tells you the artwork changed and the drawable needs regenerating.
-  [join(brandSource, 'nazzel-icon.svg'), 'drawable-nodpi/nazzel-icon.svg'],
+  // kept under brand/, never in res/: Android cannot package an .svg resource, so this
+  // copy is only the record that the artwork changed and ic_nazzel_mouse.xml needs redrawing.
+  [join(brandSource, 'nazzel-icon.svg'), '../brand/nazzel-icon.svg'],
   [join(fontsSource, 'Cairo.ttf'), 'font/cairo.ttf'],
   [join(fontsSource, 'NotoSansArabic.ttf'), 'font/noto_sans_arabic.ttf'],
   [join(fontsSource, 'ArefRuqaa-Regular.ttf'), 'font/aref_ruqaa.ttf']
 ]
 for (const [from, to] of files) {
   if (!existsSync(from)) throw new Error(`missing in the desktop repo: ${from}`)
-  const target = join(RES, to)
+  const target = to.startsWith('../') ? join(ROOT, to.slice(3)) : join(RES, to)
   const same = existsSync(target) && readFileSync(target).equals(readFileSync(from))
   if (!same && !check) {
     mkdirSync(dirname(target), { recursive: true })
