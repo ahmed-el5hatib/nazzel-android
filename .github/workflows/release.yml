@@ -43,11 +43,28 @@ jobs:
         run: |
           node scripts/sync-from-desktop.mjs || echo "brand sync skipped (needs the desktop checkout)"
 
+      # Our own engine build is a release asset, not something committed, so it is fetched
+      # here. engine/ENABLED names the engine tag to use; without the file the build takes
+      # upstream youtubedl-android exactly as before. A missing asset fails the build on
+      # purpose: a silent fall back would ship a build that claims a retry it cannot make.
+      - name: Our engine, when it is switched on
+        run: |
+          if [ ! -f engine/ENABLED ]; then
+            echo "engine/ENABLED is absent: building against upstream youtubedl-android"
+            exit 0
+          fi
+          ENGINE_TAG="$(tr -d '[:space:]' < engine/ENABLED)"
+          mkdir -p app/libs
+          curl -fsSL --retry 3 -o app/libs/nazzel-engine-0.18.1.aar \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${ENGINE_TAG}/nazzel-engine-0.18.1.aar"
+          ls -l app/libs
+          echo "ENGINE_FLAG=-PwithEngineAar" >> "$GITHUB_ENV"
+
       - name: Build the full APK (ffmpeg, arm64 + armeabi-v7a)
         run: |
           java -version
           free -m || true
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          ./gradlew --no-daemon --stacktrace assembleRelease ${ENGINE_FLAG:-}
 
       # Two names on purpose: the versioned one so a release is pinned forever, and
       # a fixed one so /releases/latest/download/nazzel-android.apk always resolves
