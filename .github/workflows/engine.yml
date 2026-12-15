@@ -62,36 +62,17 @@ jobs:
           find . -name '*.deb' -exec cp -n {} /tmp/debs/arm64/ \;
           ls /tmp/debs/arm64 | head -40
 
-      - name: Build python for armv7
-        run: |
-          set -o pipefail
-          df -h / || true
-          docker system df || true
-          cd /tmp/termux-packages
-          cat > build-python-arm.sh <<'SCRIPT'
-          #!/bin/bash
-          set -euo pipefail
-          export TERMUX_ARCH=arm
-          export TERMUX_PREFIX=/data/youtubedl-android/usr
-          export TERMUX_ANDROID_HOME=/data/youtubedl-android/home
-          ./build-package.sh -a arm python
-          SCRIPT
-          chmod +x build-python-arm.sh
-          ./scripts/run-docker.sh ./build-python-arm.sh 2>&1 | tee /tmp/armv7.log
-          mkdir -p /tmp/debs/arm
-          find . -name '*_arm.deb' -exec cp -n {} /tmp/debs/arm/ \;
-          ls /tmp/debs/arm | head -40
-
       - name: Assemble the Python bundles
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq dpkg-dev zip
           ./scripts/build-bundle.sh aarch64 /tmp/debs/arm64 /tmp/libpython-arm64.zip
-          ./scripts/build-bundle.sh arm /tmp/debs/arm /tmp/libpython-arm.zip
 
       - name: Repack the AAR
         run: |
-          ./scripts/repack-aar.sh /tmp/libpython-arm64.zip /tmp/libpython-arm.zip "$PWD/nazzel-engine-${UPSTREAM_VERSION}.aar"
+          # "-" keeps upstream's 32-bit bundle: no 32-bit curl_cffi wheel exists, so a
+          # 32-bit rebuild would carry nothing new and only cost time and risk.
+          ./scripts/repack-aar.sh /tmp/libpython-arm64.zip - "$PWD/nazzel-engine-${UPSTREAM_VERSION}.aar"
 
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/')
