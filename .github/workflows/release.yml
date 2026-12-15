@@ -25,10 +25,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install the platform and build tools
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0" | tail -2
+      # The runner image already carries the Android SDK; this only makes sure the
+      # platform and build tools this project asks for are there and licensed.
+      - name: Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
 
       - name: Sync the brand from the desktop repo
         run: |
