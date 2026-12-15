@@ -252,6 +252,10 @@ public class DownloadService extends Service {
         try {
             Engine.ensureReady(this);
             Map<String, Long> before = snapshot(work);
+            // The next bug report about a file that will not play needs these two lines.
+            State.log("الجودة المطلوبة: " + job.quality + " · ffmpeg: "
+                    + (Engine.hasFfmpeg() ? "جاهز" : "مش موجود") + " · الدمج: "
+                    + (Engine.hasFfmpeg() ? "بيدمج" : "ملف واحد"));
 
             YoutubeDLResponse response;
             try {
@@ -276,6 +280,7 @@ public class DownloadService extends Service {
 
             List<File> produced = newFiles(work, before);
             if (job.transcript) produced = withTranscript(produced);
+            produced = keepWhole(produced, job);
             if (produced.isEmpty()) {
                 throw new IllegalStateException("مفيش ملف نزل — يمكن الرابط مش فيديو أو الموقع رفض الطلب.");
             }
@@ -437,11 +442,12 @@ public class DownloadService extends Service {
     private static boolean wantsSingleStream(String reason) {
         if (reason == null) return false;
         String lower = reason.toLowerCase();
+        // Only "that format is not there" falls back to one file. A merge that
+        // failed used to fall back too, and that is how a video arrived with no
+        // sound and would not play: it must fail loudly instead.
         return lower.contains("requested format is not available")
                 || lower.contains("requested format not available")
-                || lower.contains("no video formats found")
-                || lower.contains("ffmpeg")
-                || lower.contains("merging");
+                || lower.contains("no video formats found");
     }
 
     private String cleanError(String err, String out) {
@@ -500,6 +506,38 @@ public class DownloadService extends Service {
         } catch (Throwable t) {
             Log.w(TAG, "wifi callback: " + t.getMessage());
         }
+    }
+
+    /**
+     * The last gate before "done": every media file has to open, and the pieces of
+     * a merge that did not happen are a failure, not a download. Nothing that
+     * fails here is published; the temporary file is deleted and the row says why.
+     */
+    private List<File> keepWhole(List<File> produced, Job job) {
+        List<File> keep = new java.util.ArrayList<>();
+        boolean expectVideo = !"audio".equals(job.quality);
+        for (File file : produced) {
+            String name = file.getName().toLowerCase(java.util.Locale.US);
+            if (Playable.isStreamFragment(name)) {
+                State.log("جزء منفصل من الدمج: " + file.getName());
+                file.delete();
+                throw new IllegalStateException(getString(R.string.broken_merge));
+            }
+            if (!Playable.isMedia(name)) {
+                keep.add(file);
+                continue;
+            }
+            State.log("اتأكدت: " + Playable.describe(file));
+            String problem = Playable.problem(file, expectVideo);
+            if (problem != null) {
+                State.log(problem + " (" + file.getName() + ")");
+                file.delete();
+                throw new IllegalStateException(problem);
+            }
+            keep.add(file);
+        }
+        if (keep.isEmpty()) throw new IllegalStateException(getString(R.string.broken_merge));
+        return keep;
     }
 
     /**

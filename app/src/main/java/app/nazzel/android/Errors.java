@@ -34,6 +34,9 @@ public final class Errors {
         if (lower.contains("sign in to confirm") || lower.contains("not a bot")) {
             return new Message("يوتيوب طلب تأكيد إنك مش بوت. تحديث yt-dlp بيحل ده غالبًا.", UPDATE);
         }
+        if (lower.contains("ffmpeg") || lower.contains("merging")) {
+            return new Message("الموقع بيقدّم الصوت والصورة منفصلين، والدمج محتاج ffmpeg. جرّب تحديث الأدوات.", UPDATE);
+        }
         if (lower.contains("requested format is not available") || lower.contains("no video formats found")) {
             return new Message("الجودة المطلوبة مش متاحة للرابط ده. جرّب تاني أو اختار جودة أقل.", RETRY);
         }

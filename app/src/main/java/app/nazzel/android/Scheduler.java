@@ -42,6 +42,31 @@ public final class Scheduler {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, soonest, pending);
     }
 
+    /**
+     * The next look at what he follows. One alarm for the soonest due watch, and
+     * a check re-arms the next one when it finishes.
+     */
+    public static void armWatches(Context context) {
+        AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (alarms == null) return;
+        WatchStore store = WatchStore.get(context);
+        PendingIntent pending = watchPending(context);
+        if (!store.hasEnabled()) {
+            alarms.cancel(pending);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long due = store.nextDue();
+        if (due <= 0L || due < now) due = now + 60_000L;
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, due, pending);
+    }
+
+    private static PendingIntent watchPending(Context context) {
+        Intent intent = new Intent(context, WatchService.class).setAction(WatchService.ACTION_CHECK);
+        return PendingIntent.getForegroundService(context, 42, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     private static PendingIntent pending(Context context) {
         Intent intent = new Intent(context, DownloadService.class).setAction(ACTION_RUN);
         return PendingIntent.getForegroundService(context, REQUEST_CODE, intent,

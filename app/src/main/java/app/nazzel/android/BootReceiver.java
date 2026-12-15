@@ -18,6 +18,7 @@ public class BootReceiver extends BroadcastReceiver {
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
                 || "android.intent.action.QUICKBOOT_POWERON".equals(action)) {
             Scheduler.armNext(context);
+            Scheduler.armWatches(context);
         }
     }
 }

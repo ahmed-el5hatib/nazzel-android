@@ -227,6 +227,10 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 androidx.core.view.GravityCompat.START));
         findViewById(R.id.navQueue).setOnClickListener(view -> showScreen(false));
         findViewById(R.id.navLibrary).setOnClickListener(view -> showScreen(true));
+        findViewById(R.id.navWatch).setOnClickListener(view -> {
+            drawer.closeDrawers();
+            startActivity(new Intent(this, WatchActivity.class));
+        });
         findViewById(R.id.navBrowser).setOnClickListener(view -> {
             drawer.closeDrawers();
             startActivity(new Intent(this, BrowserActivity.class));
