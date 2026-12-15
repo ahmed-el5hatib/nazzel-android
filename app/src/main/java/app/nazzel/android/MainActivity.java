@@ -893,6 +893,26 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         }
     }
 
+    /** What to make of a shared link: the same choices as the sheet in the capture screen. */
+    private void askQualityThenDownload(String url) {
+        String[] labels = getResources().getStringArray(R.array.quality_names);
+        String[] values = {"best", "1080", "720", "480", "audio"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle(getString(R.string.share_pick))
+                .setItems(labels, (dialog, which) -> {
+                    Intent intent = new Intent(this, DownloadService.class);
+                    intent.setAction(DownloadService.ACTION_START);
+                    intent.putExtra(DownloadService.EXTRA_URL, url);
+                    intent.putExtra(DownloadService.EXTRA_QUALITY, values[which]);
+                    intent.putExtra(DownloadService.EXTRA_PLAYLIST, false);
+                    intent.putExtra(DownloadService.EXTRA_SUBS, subtitleValue());
+                    intent.putExtra(DownloadService.EXTRA_TRANSCRIPT, transcriptCheck.isChecked());
+                    startForegroundService(intent);
+                    render();
+                })
+                .show();
+    }
+
     /** The failure as the engine wrote it, plus the last lines of the job log. */
     private void copyJobDetails(Job job) {
         StringBuilder text = new StringBuilder();
@@ -1174,6 +1194,13 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         handleShare(intent);
     }
 
+    /**
+     * A link shared from another app. The text is usually the link plus a title, so the
+     * first http(s) word is taken rather than the whole string, and a trailing bracket
+     * or comma from the share text is trimmed off. From there it is the same path as a
+     * pasted link: the hidden capture for the sites that need a browser, the queue with
+     * a quality sheet for everything else.
+     */
     private void handleShare(Intent intent) {
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
         CharSequence shared = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
@@ -1181,8 +1208,15 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         for (String token : shared.toString().split("\\s+")) {
             String clean = token.trim();
             if (clean.startsWith("http://") || clean.startsWith("https://")) {
+                clean = clean.replaceAll("[)\\],.;\"']+$", "");
                 urlField.setText(clean);
-                toast(getString(R.string.share_waiting));
+                if (browserFirst(clean)) {
+                    Intent capture = new Intent(this, CaptureActivity.class);
+                    capture.putExtra("url", clean);
+                    startActivity(capture);
+                } else {
+                    askQualityThenDownload(clean);
+                }
                 return;
             }
         }

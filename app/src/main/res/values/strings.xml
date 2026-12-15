@@ -49,6 +49,7 @@
     <string name="queue_title">الطابور</string>
     <string name="audio_only">صوت بس (MP3)</string>
     <string name="quality_label">الجودة</string>
+    <string name="share_pick">نزّل إيه من الرابط ده؟</string>
     <string name="wifi_only">واي فاي بس</string>
     <string name="waiting_wifi">مستني واي فاي</string>
     <string name="clipboard_found">نسخت رابط — تحبه في الخانة؟</string>
