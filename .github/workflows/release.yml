@@ -81,6 +81,8 @@ jobs:
       - name: Attach it to the release
         uses: softprops/action-gh-release@v2
         with:
+          # Titled with the app's name: the releases page is what people land on.
+          name: Nazzel Android ${{ github.ref_name }}
           files: |
             nazzel-android-*-full.apk
             nazzel-android-*-full.apk.sha256

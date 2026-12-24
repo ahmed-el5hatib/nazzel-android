@@ -16,6 +16,7 @@
     <string name="status_failed">فشل</string>
     <string name="status_canceled">اتلغى</string>
     <string name="no_url">الصق رابط الأول</string>
+    <string name="already_queued">الرابط ده في القائمة بالفعل وبيتنزّل — مش محتاج تضيفه تاني.</string>
     <string name="update_engine">حدّث yt-dlp</string>
     <string name="open_downloads">افتح مجلد التنزيلات</string>
     <string name="history_title">آخر التنزيلات</string>

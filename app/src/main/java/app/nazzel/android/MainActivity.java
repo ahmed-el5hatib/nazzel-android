@@ -239,7 +239,8 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(android.text.Editable text) {
-                searchQuery = text.toString().trim().toLowerCase(Locale.US);
+                // Folded the same way the titles are, so "محاضره" finds "محاضرة".
+                searchQuery = Arabic.fold(text.toString().trim());
                 lastHistorySize = -1;
                 renderHistory();
             }
@@ -359,6 +360,17 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         render();
     }
 
+    /** A job that already holds this link and is still on its way. */
+    private Job activeWith(String url) {
+        for (Job job : store.all()) {
+            if (!url.equals(job.url)) continue;
+            if (Job.QUEUED.equals(job.status) || Job.RUNNING.equals(job.status) || Job.PAUSED.equals(job.status)) {
+                return job;
+            }
+        }
+        return null;
+    }
+
     private void startDownload() {
         String url = urlField.getText().toString().trim();
         if (url.isEmpty()) {
@@ -367,6 +379,14 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         }
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
             toast("الرابط لازم يبدأ بـ http أو https");
+            return;
+        }
+        // The same link twice is never what someone meant by pressing the button
+        // twice: the second copy downloads the same file again, or trips over the
+        // partial the first one is still writing. The desktop app refuses it, and
+        // this is the same rule on the phone.
+        if (activeWith(url) != null) {
+            toast(getString(R.string.already_queued));
             return;
         }
         // Facebook answers a plain request with an error page and only a real browser
@@ -391,7 +411,12 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
             if (clean.startsWith("http://") || clean.startsWith("https://")) links.add(clean);
         }
         if (links.size() > 1) {
+            int refused = 0;
             for (String link : links) {
+                if (activeWith(link) != null) {
+                    refused++;
+                    continue;
+                }
                 Intent each = new Intent(this, DownloadService.class);
                 each.setAction(DownloadService.ACTION_START);
                 each.putExtra(DownloadService.EXTRA_URL, link);
@@ -401,7 +426,8 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
                 each.putExtra(DownloadService.EXTRA_TRANSCRIPT, transcriptCheck.isChecked());
                 startForegroundService(each);
             }
-            toast(getString(R.string.multi_queued, links.size()));
+            toast(getString(R.string.multi_queued, links.size() - refused));
+            if (refused > 0) toast(getString(R.string.already_queued));
             render();
             return;
         }
@@ -753,9 +779,7 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         for (Job job : store.all()) {
             if (libraryOnly && !Job.DONE.equals(job.status)) continue;
             if (!searchQuery.isEmpty()) {
-                String name = (job.fileName == null ? "" : job.fileName).toLowerCase(Locale.US);
-                String title = (job.title == null ? "" : job.title).toLowerCase(Locale.US);
-                if (!name.contains(searchQuery) && !title.contains(searchQuery)) continue;
+                if (!Arabic.contains(job.fileName, searchQuery) && !Arabic.contains(job.title, searchQuery)) continue;
             }
             jobs.add(job);
         }

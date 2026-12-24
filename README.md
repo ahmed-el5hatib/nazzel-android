@@ -41,6 +41,8 @@ beside it. The APK is about 113 MB because it carries a Python runtime and ffmpe
 
 Paste a link into the field at the top and press the button. Anything that starts with `http://` or
 `https://` is accepted; a link without a scheme is refused with a message rather than guessed at.
+A link that is already queued, running or paused is not added a second time - the app says so
+instead of starting a second copy of the same file over the first one's partial file.
 
 The job goes to a queue that lives on disk. It survives the app being closed, the phone being
 restarted and the network dropping: a job that was interrupted resumes from the partial file it
@@ -139,7 +141,9 @@ screen:
 
 ### The library
 
-The main screen is the queue and the library in one list. Search filters by file name or title. A
+The main screen is the queue and the library in one list. Search filters by file name or title,
+and it folds Arabic the way people write it: "محاضره" finds "محاضرة", "احمد" finds "أحمد", vowel
+marks and the letter-stretching dash are ignored, and Arabic-Indic digits match plain ones. A
 long press on a row offers rename (through MediaStore, so the file itself is renamed) and delete
 (the file and the row), or dropping the row while keeping the file.
 
