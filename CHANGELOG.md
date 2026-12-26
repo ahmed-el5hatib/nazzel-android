@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 - 2026-12-26
+
+- **Search matches the link as well as the name and the title.** A row whose title the site
+  rewrote, or a file renamed after download, is still found by the address it came from - the
+  desktop app matches title, host and URL, and this closes the gap.
+
 ## 0.8.0 - 2026-12-24
 
 - **The search folds Arabic.** A title saved as "محاضرة" is found by "محاضره", "أحمد" by "احمد",

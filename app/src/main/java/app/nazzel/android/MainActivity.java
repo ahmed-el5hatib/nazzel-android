@@ -779,7 +779,12 @@ public class MainActivity extends androidx.fragment.app.FragmentActivity {
         for (Job job : store.all()) {
             if (libraryOnly && !Job.DONE.equals(job.status)) continue;
             if (!searchQuery.isEmpty()) {
-                if (!Arabic.contains(job.fileName, searchQuery) && !Arabic.contains(job.title, searchQuery)) continue;
+                // The link is searchable too: the desktop app matches title, host and URL,
+                // and a row whose title the site rewrote is still findable by the address
+                // it came from.
+                if (!Arabic.contains(job.fileName, searchQuery)
+                        && !Arabic.contains(job.title, searchQuery)
+                        && !Arabic.contains(job.url, searchQuery)) continue;
             }
             jobs.add(job);
         }

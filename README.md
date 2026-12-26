@@ -141,8 +141,8 @@ screen:
 
 ### The library
 
-The main screen is the queue and the library in one list. Search filters by file name or title,
-and it folds Arabic the way people write it: "محاضره" finds "محاضرة", "احمد" finds "أحمد", vowel
+The main screen is the queue and the library in one list. Search filters by file name, title or
+link, and it folds Arabic the way people write it: "محاضره" finds "محاضرة", "احمد" finds "أحمد", vowel
 marks and the letter-stretching dash are ignored, and Arabic-Indic digits match plain ones. A
 long press on a row offers rename (through MediaStore, so the file itself is renamed) and delete
 (the file and the row), or dropping the row while keeping the file.
